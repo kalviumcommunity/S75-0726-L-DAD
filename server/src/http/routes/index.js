@@ -23,6 +23,7 @@ function registerHttpRoutes() {
   tryMount('../../modules/activity-log/routes', '/activity');
   tryMount('../../modules/activity-log/routes', '/audit-logs');
   tryMount('../../modules/dashboard/routes/dashboard.routes', '/dashboard');
+  tryMount('../../modules/warehouse-analytics/routes/warehouse-analytics.routes', '/warehouse-analytics');
   tryMount('../../modules/search/routes', '/search');
   tryMount('../../modules/admin/routes/admin.routes', '/admin');
 
