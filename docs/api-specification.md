@@ -748,7 +748,7 @@ Response format:
 ---
 
 ### 6.2 GET `/api/dashboard/status-counts`
-
+             
 | Field | Specification |
 | --- | --- |
 | HTTP Method | `GET` |
