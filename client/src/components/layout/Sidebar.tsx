@@ -12,6 +12,7 @@ const navItems = [
   { label: 'Dashboard', path: '/dashboard' },
   { label: 'Shipments', path: '/shipments' },
   { label: 'Warehouse Transfers', path: '/warehouse-transfers' },
+  { label: 'Warehouse Analytics', path: '/warehouse-analytics' },
   { label: 'Delay Reports', path: '/delay-reports' },
   { label: 'Reports', path: '/reports' },
   { label: 'Audit Logs', path: '/audit-logs' },

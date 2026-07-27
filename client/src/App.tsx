@@ -12,6 +12,7 @@ import SearchResultsPage from './features/search/pages/SearchResultsPage';
 import ShipmentsPage from './features/shipments/pages/ShipmentsPage';
 import ShipmentTimelinePage from './features/shipments/pages/ShipmentTimelinePage';
 import WarehouseTransfersPage from './features/warehouse-transfers/pages/WarehouseTransfersPage';
+import WarehouseAnalyticsPage from './features/warehouse-analytics/pages/WarehouseAnalyticsPage';
 import UserManagementPage from './features/users/pages/UserManagementPage';
 import ProtectedRoute from './routing/protected-routes/ProtectedRoute';
 
@@ -27,6 +28,7 @@ function App() {
             <Route path="/shipments" element={<ShipmentsPage />} />
             <Route path="/shipments/:id/timeline" element={<ShipmentTimelinePage />} />
             <Route path="/warehouse-transfers" element={<WarehouseTransfersPage />} />
+            <Route path="/warehouse-analytics" element={<WarehouseAnalyticsPage />} />
             <Route path="/delay-reports" element={<DelayReportsPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/search" element={<SearchResultsPage />} />
