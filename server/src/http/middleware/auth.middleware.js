@@ -39,14 +39,18 @@ function authorizeRoles(...allowedRoles) {
     if (!req.user?.role) {
       return res.status(403).json({
         success: false,
+        code: 'FORBIDDEN',
         message: 'Access denied',
+        requiredRoles: allowedRoles,
       });
     }
 
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
+        code: 'FORBIDDEN',
         message: 'You do not have permission to access this resource',
+        requiredRoles: allowedRoles,
       });
     }
 

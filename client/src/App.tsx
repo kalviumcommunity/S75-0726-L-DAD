@@ -6,6 +6,7 @@ import AuditLogsPage from './features/audit-logs/pages/AuditLogsPage';
 import DashboardPage from './features/dashboard/pages/DashboardPage';
 import DelayReportsPage from './features/delay-reports/pages/DelayReportsPage';
 import NotFoundPage from './features/not-found/pages/NotFoundPage';
+import AccessDeniedPage from './features/not-found/pages/AccessDeniedPage';
 import ProfilePage from './features/profile/pages/ProfilePage';
 import ReportsPage from './features/reports/pages/ReportsPage';
 import SearchResultsPage from './features/search/pages/SearchResultsPage';
@@ -15,6 +16,7 @@ import WarehouseTransfersPage from './features/warehouse-transfers/pages/Warehou
 import WarehouseAnalyticsPage from './features/warehouse-analytics/pages/WarehouseAnalyticsPage';
 import UserManagementPage from './features/users/pages/UserManagementPage';
 import ProtectedRoute from './routing/protected-routes/ProtectedRoute';
+import { USER_ROLES } from './utils/permissions';
 
 function App() {
   return (
@@ -25,20 +27,33 @@ function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/shipments" element={<ShipmentsPage />} />
-            <Route path="/shipments/:id/timeline" element={<ShipmentTimelinePage />} />
-            <Route path="/warehouse-transfers" element={<WarehouseTransfersPage />} />
-            <Route path="/warehouse-analytics" element={<WarehouseAnalyticsPage />} />
-            <Route path="/delay-reports" element={<DelayReportsPage />} />
-            <Route path="/reports" element={<ReportsPage />} />
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER, USER_ROLES.COORDINATOR]} />}>
+              <Route path="/shipments" element={<ShipmentsPage />} />
+              <Route path="/shipments/:id/timeline" element={<ShipmentTimelinePage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER, USER_ROLES.COORDINATOR]} />}>
+              <Route path="/warehouse-transfers" element={<WarehouseTransfersPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER, USER_ROLES.ANALYST]} />}>
+              <Route path="/warehouse-analytics" element={<WarehouseAnalyticsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER, USER_ROLES.COORDINATOR]} />}>
+              <Route path="/delay-reports" element={<DelayReportsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER, USER_ROLES.ANALYST]} />}>
+              <Route path="/reports" element={<ReportsPage />} />
+            </Route>
             <Route path="/search" element={<SearchResultsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/audit-logs" element={<AuditLogsPage />} />
-            <Route element={<ProtectedRoute allowedRoles={['Manager']} />}>
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER]} />}>
+              <Route path="/audit-logs" element={<AuditLogsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER]} />}>
               <Route path="/users" element={<UserManagementPage />} />
             </Route>
           </Route>
         </Route>
+        <Route path="/access-denied" element={<AccessDeniedPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </AuthProvider>
