@@ -9,6 +9,9 @@ const delayReportSchema = new mongoose.Schema(
     delayTimestamp: { type: Date, required: true, default: Date.now },
     reportedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
     remarks: { type: String, trim: true, maxlength: 1000, default: '' },
+    isArchived: { type: Boolean, default: false, index: true },
+    archivedAt: { type: Date, default: null },
+    archivedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   {
     timestamps: true,

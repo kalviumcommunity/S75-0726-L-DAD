@@ -37,12 +37,15 @@ async function globalSearch(term = '', limit = 8) {
 
   const [shipments, transfers, delayReports] = await Promise.all([
     Shipment.find({
+      isArchived: { $ne: true },
       $or: filters.filter(({ field }) => ['shipmentId', 'origin', 'destination', 'currentLocation'].includes(field)).map(({ field, regex }) => ({ [field]: { $regex: regex, $options: 'i' } })),
     }).select('shipmentId origin destination').limit(safeLimit).lean(),
     WarehouseTransfer.find({
+      isArchived: { $ne: true },
       $or: filters.filter(({ field }) => ['fromWarehouse', 'toWarehouse', 'remarks'].includes(field)).map(({ field, regex }) => ({ [field]: { $regex: regex, $options: 'i' } })),
     }).select('fromWarehouse toWarehouse remarks').limit(safeLimit).lean(),
     DelayReport.find({
+      isArchived: { $ne: true },
       $or: filters.filter(({ field }) => ['delayReason', 'remarks'].includes(field)).map(({ field, regex }) => ({ [field]: { $regex: regex, $options: 'i' } })),
     }).select('delayReason remarks').limit(safeLimit).lean(),
   ]);

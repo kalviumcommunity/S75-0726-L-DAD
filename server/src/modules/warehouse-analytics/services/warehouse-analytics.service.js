@@ -11,7 +11,7 @@ function createError(statusCode, message) {
 async function getWarehouseAnalytics(options = {}) {
   const { fromDate, toDate } = options;
   
-  const dateFilter = {};
+  const dateFilter = { isArchived: { $ne: true } };
   if (fromDate || toDate) {
     dateFilter.dispatchDate = {};
     if (fromDate) dateFilter.dispatchDate.$gte = new Date(fromDate);
@@ -95,7 +95,7 @@ async function getWarehouseAnalytics(options = {}) {
 async function getWarehouseDetails(warehouseName, options = {}) {
   const { fromDate, toDate } = options;
   
-  const dateFilter = {};
+  const dateFilter = { isArchived: { $ne: true } };
   if (fromDate || toDate) {
     dateFilter.dispatchDate = {};
     if (fromDate) dateFilter.dispatchDate.$gte = new Date(fromDate);

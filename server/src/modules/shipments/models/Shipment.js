@@ -46,6 +46,9 @@ const shipmentSchema = new mongoose.Schema(
     currentLocation: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    isArchived: { type: Boolean, default: false, index: true },
+    archivedAt: { type: Date, default: null },
+    archivedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   {
     timestamps: true,

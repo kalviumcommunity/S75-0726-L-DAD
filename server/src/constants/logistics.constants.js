@@ -26,8 +26,14 @@ const ACTIVITY_TYPES = Object.freeze({
   LOGIN: 'Login',
   SHIPMENT_CREATED: 'Shipment Created',
   SHIPMENT_UPDATED: 'Shipment Updated',
+  SHIPMENT_ARCHIVED: 'Shipment Archived',
+  SHIPMENT_RESTORED: 'Shipment Restored',
   TRANSFER_ADDED: 'Transfer Added',
+  TRANSFER_ARCHIVED: 'Transfer Archived',
+  TRANSFER_RESTORED: 'Transfer Restored',
   DELAY_REPORT_ADDED: 'Delay Report Added',
+  DELAY_REPORT_ARCHIVED: 'Delay Report Archived',
+  DELAY_REPORT_RESTORED: 'Delay Report Restored',
 });
 
 module.exports = { USER_ROLES, SHIPMENT_STATUSES, DELAY_CATEGORIES, ACTIVITY_TYPES };
