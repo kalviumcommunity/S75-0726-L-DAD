@@ -120,7 +120,7 @@ function formatUserReference(value) {
 }
 
 async function exportShipmentData(input) {
-  const filter = buildShipmentExportFilter(input);
+  const filter = { ...buildShipmentExportFilter(input), isArchived: { $ne: true } };
   const shipments = await Shipment.find(filter).lean();
 
   const rows = shipments.map((shipment) => ({
@@ -147,11 +147,11 @@ async function exportShipmentData(input) {
 }
 
 async function exportDelayReportsData(input) {
-  const shipmentFilter = buildShipmentExportFilter(input);
+  const shipmentFilter = { ...buildShipmentExportFilter(input), isArchived: { $ne: true } };
   const shipments = await Shipment.find(shipmentFilter).select('_id shipmentId currentStatus').lean();
   const shipmentIds = shipments.map((shipment) => shipment._id);
 
-  const delayFilter = {};
+  const delayFilter = { isArchived: { $ne: true } };
   if (shipmentIds.length > 0) {
     delayFilter.shipment = { $in: shipmentIds };
   } else {

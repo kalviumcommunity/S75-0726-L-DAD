@@ -20,6 +20,9 @@ const warehouseTransferSchema = new mongoose.Schema(
     transferTimestamp: { type: Date, required: true, default: Date.now },
     remarks: { type: String, trim: true, maxlength: 1000, default: '' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
+    isArchived: { type: Boolean, default: false, index: true },
+    archivedAt: { type: Date, default: null },
+    archivedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   {
     timestamps: true,
