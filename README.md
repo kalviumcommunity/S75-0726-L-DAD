@@ -530,10 +530,6 @@ Responsive React interface with simple navigation.
 
 # Contributors
 
-Dhanya Lakshmi S S
+Dhanya Lakshmi S S, Varsha, Atchay, Vignesh Rahul, Sharon
 
 ---
-
-# License
-
-This project is licensed under the MIT License.
