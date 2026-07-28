@@ -8,14 +8,7 @@
     "dev": "npm run dev:server & npm run dev:client",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
-    "build": "npm run build",
-    "start": "npm run dev"
-  },
-  "dependencies": {
-    "mongoose": "^9.7.4",
-    "morgan": "^1.11.0"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.4"
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start"
   }
 }

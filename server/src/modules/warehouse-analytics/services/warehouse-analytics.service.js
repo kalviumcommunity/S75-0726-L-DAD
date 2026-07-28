@@ -18,71 +18,60 @@ async function getWarehouseAnalytics(options = {}) {
     if (toDate) dateFilter.dispatchDate.$lte = new Date(toDate);
   }
 
-  // Get all unique warehouse locations from shipments
-  const allShipments = await Shipment.find(dateFilter).lean();
-  
-  // Extract warehouses from origin, destination, and currentLocation
-  const warehouseSet = new Set();
-  allShipments.forEach(shipment => {
-    if (shipment.origin) warehouseSet.add(shipment.origin);
-    if (shipment.destination) warehouseSet.add(shipment.destination);
-    if (shipment.currentLocation) warehouseSet.add(shipment.currentLocation);
-  });
-  
-  const warehouses = Array.from(warehouseSet);
-  
-  // Calculate analytics for each warehouse
-  const warehouseStats = await Promise.all(
-    warehouses.map(async (warehouse) => {
-      // Incoming shipments: destination is this warehouse
-      const incomingCount = await Shipment.countDocuments({
-        ...dateFilter,
-        destination: warehouse
-      });
-      
-      // Outgoing shipments: origin is this warehouse
-      const outgoingCount = await Shipment.countDocuments({
-        ...dateFilter,
-        origin: warehouse
-      });
-      
-      // Delayed shipments: currentLocation is this warehouse and status is DELAYED
-      const delayedCount = await Shipment.countDocuments({
-        ...dateFilter,
-        currentLocation: warehouse,
-        currentStatus: SHIPMENT_STATUSES.DELAYED
-      });
-      
-      // At warehouse shipments: currentLocation is this warehouse and status is AT_WAREHOUSE
-      const atWarehouseCount = await Shipment.countDocuments({
-        ...dateFilter,
-        currentLocation: warehouse,
-        currentStatus: SHIPMENT_STATUSES.AT_WAREHOUSE
-      });
-      
-      // Total shipments passing through this warehouse
-      const totalThroughput = await Shipment.countDocuments({
-        ...dateFilter,
-        $or: [
-          { origin: warehouse },
-          { destination: warehouse },
-          { currentLocation: warehouse }
-        ]
-      });
-      
-      return {
-        warehouse,
-        incomingCount,
-        outgoingCount,
-        delayedCount,
-        atWarehouseCount,
-        totalThroughput
-      };
-    })
-  );
-  
-  // Sort by total throughput descending
-  warehouseStats.sort((a, b) => b.totalThroughput - a.totalThroughput);
+  // One aggregation replaces five database queries per warehouse and transfers only counters.
+  const warehouseStats = await Shipment.aggregate([
+    { $match: dateFilter },
+    {
+      $project: {
+        locations: { $setUnion: [['$origin', '$destination', '$currentLocation'], []] },
+        origin: 1,
+        destination: 1,
+        currentLocation: 1,
+        currentStatus: 1,
+      },
+    },
+    { $unwind: '$locations' },
+    { $match: { locations: { $nin: [null, ''] } } },
+    {
+      $group: {
+        _id: '$locations',
+        incomingCount: { $sum: { $cond: [{ $eq: ['$destination', '$locations'] }, 1, 0] } },
+        outgoingCount: { $sum: { $cond: [{ $eq: ['$origin', '$locations'] }, 1, 0] } },
+        delayedCount: {
+          $sum: {
+            $cond: [
+              { $and: [{ $eq: ['$currentLocation', '$locations'] }, { $eq: ['$currentStatus', SHIPMENT_STATUSES.DELAYED] }] },
+              1,
+              0,
+            ],
+          },
+        },
+        atWarehouseCount: {
+          $sum: {
+            $cond: [
+              { $and: [{ $eq: ['$currentLocation', '$locations'] }, { $eq: ['$currentStatus', SHIPMENT_STATUSES.AT_WAREHOUSE] }] },
+              1,
+              0,
+            ],
+          },
+        },
+        // A shipment is counted once even when the same warehouse appears in multiple fields.
+        shipmentIds: { $addToSet: '$_id' },
+      },
+    },
+    {
+      $project: {
+        _id: 0,
+        warehouse: '$_id',
+        incomingCount: 1,
+        outgoingCount: 1,
+        delayedCount: 1,
+        atWarehouseCount: 1,
+        totalThroughput: { $size: '$shipmentIds' },
+      },
+    },
+    { $sort: { totalThroughput: -1, warehouse: 1 } },
+  ]).exec();
   
   // Calculate totals
   const totals = warehouseStats.reduce((acc, stat) => ({

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildSearchQuery, normalizeSearchTerm } = require('../services/search.service');
+const { buildSearchQuery, normalizeSearchTerm, escapeRegex } = require('../services/search.service');
 
 test('normalizes search terms for case-insensitive matching', () => {
   assert.equal(normalizeSearchTerm('  LDAD-SHP-1001  '), 'ldad-shp-1001');
@@ -21,4 +21,9 @@ test('builds optimized search query for text and identifier fields', () => {
     { field: 'delayReason', regex: 'ldad-shp-1001' },
     { field: 'remarks', regex: 'ldad-shp-1001' },
   ]);
+});
+
+test('escapes regular-expression metacharacters in user input', () => {
+  assert.equal(escapeRegex('a+b?(test)'), 'a\\+b\\?\\(test\\)');
+  assert.equal(buildSearchQuery('a+b').filters[0].regex, 'a\\+b');
 });
