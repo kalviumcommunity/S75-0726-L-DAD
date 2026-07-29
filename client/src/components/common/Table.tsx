@@ -4,7 +4,7 @@ type SortDirection = 'asc' | 'desc' | null;
 
 type ColumnDef<T> = {
   key: string;
-  header: string;
+  header: ReactNode;
   sortable?: boolean;
   render?: (row: T) => ReactNode;
 };

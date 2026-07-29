@@ -4,6 +4,10 @@ const {
   listShipments,
   updateShipment: updateShipmentService,
   deleteShipment: deleteShipmentService,
+  bulkUpdateShipmentStatus,
+  bulkArchiveShipments,
+  bulkDeleteShipments,
+  bulkAssignWarehouse,
   archiveShipmentByBusinessKey,
   restoreShipmentByBusinessKey,
   listArchivedShipments,
@@ -15,6 +19,9 @@ const {
   validateUpdateShipmentInput,
   validateShipmentQueryInput,
   validateShipmentIdParam,
+  validateBulkShipmentSelectionInput,
+  validateBulkStatusUpdateInput,
+  validateBulkWarehouseAssignmentInput,
 } = require('../validators/shipment.validators');
 const logger = require('../../../utils/logger');
 
@@ -131,7 +138,79 @@ async function remove(req, res) {
     await deleteShipmentService(shipmentId, req.user?.userId);
     return res.status(200).json({
       success: true,
-      message: 'Shipment archived successfully',
+      message: 'Shipment deleted successfully',
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkUpdateStatus(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkStatusUpdateInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkUpdateShipmentStatus(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipment statuses updated successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkArchive(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkShipmentSelectionInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkArchiveShipments(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipments archived successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkDelete(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkShipmentSelectionInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkDeleteShipments(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipments deleted successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkAssign(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkWarehouseAssignmentInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkAssignWarehouse(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Warehouses assigned successfully',
+      data: result,
     });
   } catch (error) {
     return sendError(res, error);
@@ -239,6 +318,10 @@ module.exports = {
   getById,
   update,
   remove,
+  bulkUpdateStatus,
+  bulkArchive,
+  bulkDelete,
+  bulkAssign,
   archive,
   restore,
   getAllArchived,

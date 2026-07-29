@@ -1,6 +1,7 @@
 const { SHIPMENT_STATUSES } = require('../../../constants/logistics.constants');
 
 const SHIPMENT_ID_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,49}$/;
+const MAX_BULK_SHIPMENT_COUNT = 100;
 const ALLOWED_SORT_FIELDS = new Set([
   'shipmentId',
   'currentStatus',
@@ -33,6 +34,38 @@ function toDate(value) {
 function validateShipmentId(shipmentId) {
   const normalizedShipmentId = String(shipmentId || '').trim().toUpperCase();
   return SHIPMENT_ID_PATTERN.test(normalizedShipmentId);
+}
+
+function normalizeBulkShipmentIds(value, errors, fieldName = 'shipmentIds') {
+  if (!Array.isArray(value)) {
+    errors.push(`${fieldName} must be an array`);
+    return [];
+  }
+
+  const normalizedIds = value
+    .map((shipmentId) => String(shipmentId || '').trim().toUpperCase())
+    .filter(Boolean);
+
+  if (normalizedIds.length === 0) {
+    errors.push(`${fieldName} must include at least one shipmentId`);
+    return [];
+  }
+
+  if (normalizedIds.length > MAX_BULK_SHIPMENT_COUNT) {
+    errors.push(`${fieldName} cannot contain more than ${MAX_BULK_SHIPMENT_COUNT} shipmentIds`);
+  }
+
+  const uniqueIds = [...new Set(normalizedIds)];
+  if (uniqueIds.length !== normalizedIds.length) {
+    errors.push(`${fieldName} must not contain duplicate shipmentIds`);
+  }
+
+  const invalidIds = uniqueIds.filter((shipmentId) => !validateShipmentId(shipmentId));
+  if (invalidIds.length > 0) {
+    errors.push(`Invalid shipmentIds: ${invalidIds.join(', ')}`);
+  }
+
+  return uniqueIds;
 }
 
 function validateTextField(errors, value, fieldName, minimumLength = 2, maximumLength = 150) {
@@ -265,11 +298,83 @@ function validateShipmentIdParam(id) {
   };
 }
 
+function validateBulkShipmentSelectionInput(payload = {}) {
+  const errors = [];
+  const shipmentIds = normalizeBulkShipmentIds(payload.shipmentIds, errors);
+
+  return {
+    errors,
+    normalizedInput: {
+      shipmentIds,
+    },
+  };
+}
+
+function validateBulkStatusUpdateInput(payload = {}) {
+  const { errors, normalizedInput } = validateBulkShipmentSelectionInput(payload);
+  const currentStatus = String(payload.currentStatus || '').trim();
+
+  if (!currentStatus) {
+    errors.push('currentStatus is required');
+  } else if (!Object.values(SHIPMENT_STATUSES).includes(currentStatus)) {
+    errors.push(`currentStatus must be one of: ${Object.values(SHIPMENT_STATUSES).join(', ')}`);
+  }
+
+  let actualDeliveryDate = null;
+  if (Object.prototype.hasOwnProperty.call(payload, 'actualDeliveryDate')) {
+    if (payload.actualDeliveryDate == null || payload.actualDeliveryDate === '') {
+      actualDeliveryDate = null;
+    } else if (!isValidDate(payload.actualDeliveryDate)) {
+      errors.push('actualDeliveryDate must be a valid date when provided');
+    } else {
+      actualDeliveryDate = payload.actualDeliveryDate;
+    }
+  }
+
+  if (currentStatus === SHIPMENT_STATUSES.DELIVERED && !actualDeliveryDate) {
+    errors.push('actualDeliveryDate is required when currentStatus is Delivered');
+  }
+
+  return {
+    errors,
+    normalizedInput: {
+      shipmentIds: normalizedInput.shipmentIds,
+      currentStatus,
+      actualDeliveryDate,
+    },
+  };
+}
+
+function validateBulkWarehouseAssignmentInput(payload = {}) {
+  const { errors, normalizedInput } = validateBulkShipmentSelectionInput(payload);
+  const assignedWarehouse = String(payload.assignedWarehouse || payload.warehouse || '').trim();
+
+  if (!assignedWarehouse) {
+    errors.push('assignedWarehouse is required');
+  } else if (assignedWarehouse.length < 2) {
+    errors.push('assignedWarehouse must be at least 2 characters long');
+  } else if (assignedWarehouse.length > 150) {
+    errors.push('assignedWarehouse must be at most 150 characters long');
+  }
+
+  return {
+    errors,
+    normalizedInput: {
+      shipmentIds: normalizedInput.shipmentIds,
+      assignedWarehouse,
+    },
+  };
+}
+
 module.exports = {
   validateCreateShipmentInput,
   validateUpdateShipmentInput,
   validateShipmentQueryInput,
   validateShipmentIdParam,
+  validateBulkShipmentSelectionInput,
+  validateBulkStatusUpdateInput,
+  validateBulkWarehouseAssignmentInput,
   validateShipmentId,
   SHIPMENT_ID_PATTERN,
+  MAX_BULK_SHIPMENT_COUNT,
 };

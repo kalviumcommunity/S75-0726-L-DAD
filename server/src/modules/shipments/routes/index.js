@@ -6,6 +6,10 @@ const {
   getById,
   update,
   remove,
+  bulkUpdateStatus,
+  bulkArchive,
+  bulkDelete,
+  bulkAssign,
   archive,
   restore,
   getAllArchived,
@@ -19,6 +23,10 @@ const router = express.Router();
 router.use(authenticateToken);
 
 router.get('/', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.COORDINATOR, USER_ROLES.ANALYST), getAll);
+router.patch('/bulk/status', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.COORDINATOR), bulkUpdateStatus);
+router.patch('/bulk/warehouse', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.COORDINATOR), bulkAssign);
+router.post('/bulk/archive', authorizeRoles(USER_ROLES.MANAGER), bulkArchive);
+router.delete('/bulk', authorizeRoles(USER_ROLES.MANAGER), bulkDelete);
 router.get('/archived', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), getAllArchived);
 router.get('/archived/:id', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), getArchivedById);
 router.get('/:id', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.COORDINATOR, USER_ROLES.ANALYST), getById);
