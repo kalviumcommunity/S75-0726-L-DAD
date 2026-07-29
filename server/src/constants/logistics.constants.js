@@ -27,6 +27,7 @@ const ACTIVITY_TYPES = Object.freeze({
   SHIPMENT_CREATED: 'Shipment Created',
   SHIPMENT_UPDATED: 'Shipment Updated',
   SHIPMENT_ARCHIVED: 'Shipment Archived',
+  SHIPMENT_DELETED: 'Shipment Deleted',
   SHIPMENT_RESTORED: 'Shipment Restored',
   TRANSFER_ADDED: 'Transfer Added',
   TRANSFER_ARCHIVED: 'Transfer Archived',

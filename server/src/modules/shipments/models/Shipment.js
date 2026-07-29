@@ -44,11 +44,15 @@ const shipmentSchema = new mongoose.Schema(
       },
     },
     currentLocation: { type: String, required: true, trim: true, minlength: 2, maxlength: 150 },
+    assignedWarehouse: { type: String, trim: true, minlength: 2, maxlength: 150, default: null },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, immutable: true },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     isArchived: { type: Boolean, default: false, index: true },
     archivedAt: { type: Date, default: null },
     archivedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    isDeleted: { type: Boolean, default: false, index: true },
+    deletedAt: { type: Date, default: null },
+    deletedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   },
   {
     timestamps: true,
@@ -62,6 +66,7 @@ shipmentSchema.index({ currentStatus: 1, dispatchDate: -1 });
 shipmentSchema.index({ origin: 1, destination: 1 });
 shipmentSchema.index({ currentStatus: 1, expectedDeliveryDate: 1 });
 shipmentSchema.index({ createdAt: -1 });
+shipmentSchema.index({ assignedWarehouse: 1, currentStatus: 1 });
 shipmentSchema.index({ shipmentId: 'text', origin: 'text', destination: 'text', currentLocation: 'text' }, { name: 'shipment_search_text', weights: { shipmentId: 10, origin: 5, destination: 5, currentLocation: 3 } });
 
 shipmentSchema.pre('validate', async function validateDeliveryState() {

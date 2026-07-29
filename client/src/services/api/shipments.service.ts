@@ -4,14 +4,22 @@ import httpClient from '../http/httpClient';
 export interface Shipment {
   id: string;
   shipmentId: string;
+  origin: string;
+  destination: string;
   currentStatus: 'Dispatched' | 'In Transit' | 'At Warehouse' | 'Delayed' | 'Delivered';
   dispatchDate: string;
   expectedDeliveryDate: string;
   actualDeliveryDate?: string;
+  currentLocation: string;
+  assignedWarehouse?: string | null;
   createdBy?: string;
   updatedBy?: string;
   createdAt: string;
   updatedAt: string;
+  isArchived?: boolean;
+  archivedAt?: string | null;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
 }
 
 export interface PaginatedShipments {
@@ -29,6 +37,16 @@ export interface TimelineItem {
   event: string;
   timestamp: string;
   details?: Record<string, any>;
+}
+
+export interface BulkShipmentResult {
+  processedCount: number;
+  shipmentIds: string[];
+  currentStatus?: Shipment['currentStatus'];
+  actualDeliveryDate?: string | null;
+  assignedWarehouse?: string;
+  archivedTransfers?: number;
+  archivedDelays?: number;
 }
 
 export const shipmentsApi = {
@@ -75,6 +93,37 @@ export const shipmentsApi = {
 
   deleteShipment: async (shipmentId: string) => {
     await httpClient.delete(`/shipments/${shipmentId}`);
+  },
+
+  bulkUpdateStatus: async (shipmentIds: string[], currentStatus: Shipment['currentStatus'], actualDeliveryDate?: string) => {
+    const response = await httpClient.patch<{ success: boolean; data: BulkShipmentResult }>('/shipments/bulk/status', {
+      shipmentIds,
+      currentStatus,
+      actualDeliveryDate,
+    });
+    return response.data.data;
+  },
+
+  bulkArchiveShipments: async (shipmentIds: string[]) => {
+    const response = await httpClient.post<{ success: boolean; data: BulkShipmentResult }>('/shipments/bulk/archive', {
+      shipmentIds,
+    });
+    return response.data.data;
+  },
+
+  bulkDeleteShipments: async (shipmentIds: string[]) => {
+    const response = await httpClient.delete<{ success: boolean; data: BulkShipmentResult }>('/shipments/bulk', {
+      data: { shipmentIds },
+    });
+    return response.data.data;
+  },
+
+  bulkAssignWarehouse: async (shipmentIds: string[], assignedWarehouse: string) => {
+    const response = await httpClient.patch<{ success: boolean; data: BulkShipmentResult }>('/shipments/bulk/warehouse', {
+      shipmentIds,
+      assignedWarehouse,
+    });
+    return response.data.data;
   },
 
   getShipmentTimeline: async (shipmentId: string) => {
