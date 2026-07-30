@@ -22,15 +22,93 @@ function sendValidationError(res, details) {
   });
 }
 
+function validateQuery(query) {
+  const { errors, normalizedInput } = reportService.validateReportQuery(query);
+  return { errors, normalizedInput };
+}
+
+async function previewShipments(req, res) {
+  try {
+    const { errors, normalizedInput } = validateQuery(req.query);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await reportService.getShipmentPreview(normalizedInput);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipment report preview fetched successfully',
+      data: result.rows,
+      meta: result.meta,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function previewTransfers(req, res) {
+  try {
+    const { errors, normalizedInput } = validateQuery(req.query);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await reportService.getTransferPreview(normalizedInput);
+    return res.status(200).json({
+      success: true,
+      message: 'Warehouse transfer report preview fetched successfully',
+      data: result.rows,
+      meta: result.meta,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function previewDelayReports(req, res) {
+  try {
+    const { errors, normalizedInput } = validateQuery(req.query);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await reportService.getDelayReportPreview(normalizedInput);
+    return res.status(200).json({
+      success: true,
+      message: 'Delay report preview fetched successfully',
+      data: result.rows,
+      meta: result.meta,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
 async function exportShipments(req, res) {
   try {
-    const { errors, normalizedInput } = reportService.validateExportQuery(req.query);
+    const { errors, normalizedInput } = validateQuery(req.query);
     if (errors.length > 0) {
       return sendValidationError(res, errors);
     }
 
     const result = await reportService.exportShipmentData(normalizedInput);
+    return res.status(200)
+      .attachment(result.fileName)
+      .type('text/csv')
+      .send(result.csv);
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
 
+async function exportTransfers(req, res) {
+  try {
+    const { errors, normalizedInput } = validateQuery(req.query);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await reportService.exportTransferData(normalizedInput);
     return res.status(200)
       .attachment(result.fileName)
       .type('text/csv')
@@ -42,13 +120,12 @@ async function exportShipments(req, res) {
 
 async function exportDelayReports(req, res) {
   try {
-    const { errors, normalizedInput } = reportService.validateExportQuery(req.query);
+    const { errors, normalizedInput } = validateQuery(req.query);
     if (errors.length > 0) {
       return sendValidationError(res, errors);
     }
 
     const result = await reportService.exportDelayReportsData(normalizedInput);
-
     return res.status(200)
       .attachment(result.fileName)
       .type('text/csv')
@@ -59,6 +136,10 @@ async function exportDelayReports(req, res) {
 }
 
 module.exports = {
+  previewShipments,
+  previewTransfers,
+  previewDelayReports,
   exportShipments,
+  exportTransfers,
   exportDelayReports,
 };
