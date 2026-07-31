@@ -96,6 +96,12 @@ Core collections are `User`, `Shipment`, `WarehouseTransfer`, `DelayReport`, and
 - Warehouse summary analytics use one MongoDB aggregation instead of repeated per-warehouse count queries.
 - Client and server validation checks pass as of the latest review. Production deployment still requires a secure environment configuration and a reachable MongoDB instance.
 
+## Project status
+
+- Added cleanup scripts to `package.json` to remove `client/dist` and `server/logs` directories.
+- Optimized API responses by adding an `expand` parameter to the `listShipments` and `getShipmentByBusinessKey` functions.
+- Standardized project structure by adding `__tests__` directories to all modules.
+
 ## Documentation
 
 - [API documentation](docs/api-documentation.md)

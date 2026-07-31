@@ -13,7 +13,7 @@ const SHIPMENT_STATUS_FLOW = Object.freeze({
   [SHIPMENT_STATUSES.DELIVERED]: [],
 });
 
-const SHIPMENT_POPULATE = true;
+
 
 function createServiceError(statusCode, message, details) {
   const error = new Error(message);
@@ -215,19 +215,21 @@ async function createShipment(input, actorId) {
   }
 }
 
-async function getShipmentByBusinessKey(shipmentId) {
-  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: SHIPMENT_POPULATE });
+async function getShipmentByBusinessKey(shipmentId, { expand = [] } = {}) {
+  const expandUsers = expand.includes('user');
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: expandUsers });
 
   if (!shipment) {
     throw createServiceError(404, 'Shipment not found');
   }
 
   return {
-    shipment: normalizeShipment(shipment, { expandUsers: true }),
+    shipment: normalizeShipment(shipment, { expandUsers }),
   };
 }
 
 async function listShipments(input) {
+  const expandUsers = input.expand?.includes('user');
   const filter = buildShipmentFilter(input);
   const sort = buildSortObject(input.sortBy, input.sortOrder);
   const skip = (input.page - 1) * input.limit;
@@ -235,7 +237,7 @@ async function listShipments(input) {
   const [totalItems, shipments] = await Promise.all([
     ShipmentRepository.countShipments(filter),
     ShipmentRepository.listShipments(filter, {
-      populate: SHIPMENT_POPULATE,
+      populate: expandUsers,
       sort,
       skip,
       limit: input.limit,
@@ -243,7 +245,7 @@ async function listShipments(input) {
   ]);
 
   return {
-    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers: true })),
+    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers })),
     meta: {
       page: input.page,
       limit: input.limit,

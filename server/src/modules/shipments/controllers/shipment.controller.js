@@ -92,7 +92,8 @@ async function getById(req, res) {
       return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
     }
 
-    const result = await getShipmentByBusinessKey(shipmentId);
+    const expand = req.query.expand ? req.query.expand.split(',') : [];
+    const result = await getShipmentByBusinessKey(shipmentId, { expand });
     return res.status(200).json({
       success: true,
       message: 'Shipment fetched successfully',
