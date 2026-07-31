@@ -135,8 +135,14 @@ export const dashboardApi = {
     return response.data.data;
   },
 
-  getDeliveryPerformanceByRoute: async (fromDate?: string, toDate?: string, routeLimit = 8) => {
+    getDeliveryPerformanceByRoute: async (fromDate?: string, toDate?: string, routeLimit = 8, route?: string, status?: string) => {
     const params = buildAnalyticsParams(fromDate, toDate, routeLimit);
+    if (route) {
+      params.append('route', route);
+    }
+    if (status) {
+      params.append('status', status);
+    }
 
     const response = await httpClient.get<{ success: boolean; data: RoutePerformanceItem[] }>(
       `/dashboard/analytics/route-performance${params.toString() ? `?${params.toString()}` : ''}`
