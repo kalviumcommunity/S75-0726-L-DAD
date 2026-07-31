@@ -20,13 +20,7 @@ const {
   averageDeliveryTime,
   recent,
 
-  // New Report Controllers
-  shipmentReport,
-  warehouseTransferReport,
-  delayReport,
-  exportShipmentCSV,
-  exportWarehouseTransferCSV,
-  exportDelayCSV,
+
 } = require("../controllers/dashboard.controller");
 
 // Authentication & Authorization
@@ -55,16 +49,6 @@ router.get("/delay-breakdown", delayBreakdown);
 router.get("/average-delivery-time", averageDeliveryTime);
 router.get("/recent", recent);
 
-/* ---------------- Reports ---------------- */
 
-// Preview Reports
-router.get("/reports/shipments", shipmentReport);
-router.get("/reports/transfers", warehouseTransferReport);
-router.get("/reports/delays", delayReport);
-
-// CSV Export
-router.get("/reports/shipments/export", exportShipmentCSV);
-router.get("/reports/transfers/export", exportWarehouseTransferCSV);
-router.get("/reports/delays/export", exportDelayCSV);
 
 module.exports = router;

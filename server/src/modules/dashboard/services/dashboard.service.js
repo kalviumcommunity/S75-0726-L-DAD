@@ -190,9 +190,22 @@ async function getMonthlyShipmentTrends(fromDate, toDate) {
   }));
 }
 
-async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8) {
+async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8, route, status) {
   const { filter } = buildTrendWindow(fromDate, toDate, 'createdAt');
   const effectiveFilter = { ...filter, isArchived: { $ne: true } };
+
+  if (status) {
+    effectiveFilter.currentStatus = status;
+  }
+
+  if (route) {
+    const [origin, destination] = route.split('_');
+    if (origin && destination) {
+      effectiveFilter.origin = origin;
+      effectiveFilter.destination = destination;
+    }
+  }
+
   const pipeline = [
     { $match: effectiveFilter },
     {
