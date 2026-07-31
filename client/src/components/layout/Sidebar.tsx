@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from '../../context/auth/AuthContext';
-import { USER_ROLES } from '../../utils/permissions';
+import { SIDEBAR_NAV_ITEMS, canAccessRoute } from '../../utils/permissions';
 
 type SidebarProps = {
   isOpen?: boolean;
@@ -9,31 +9,9 @@ type SidebarProps = {
   trigger?: ReactNode;
 };
 
-const navItems = [
-  { label: 'Dashboard', path: '/dashboard' },
-  { label: 'Shipments', path: '/shipments' },
-  { label: 'Warehouse Transfers', path: '/warehouse-transfers' },
-  { label: 'Warehouse Analytics', path: '/warehouse-analytics' },
-  { label: 'Delay Reports', path: '/delay-reports' },
-  { label: 'Reports', path: '/reports' },
-  { label: 'Audit Logs', path: '/audit-logs' },
-  { label: 'User Management', path: '/users' },
-  { label: 'Settings', path: '/profile' }
-];
-
 const Sidebar = ({ isOpen = false, onClose, trigger }: SidebarProps) => {
   const { user } = useAuth();
-  const role = user?.role;
-  const visibleNavItems = navItems.filter((item) => {
-    if (item.path === '/audit-logs') return role === USER_ROLES.MANAGER;
-    if (item.path === '/users') return role === USER_ROLES.MANAGER;
-    if (item.path === '/reports') return role === USER_ROLES.MANAGER || role === USER_ROLES.ANALYST;
-    if (item.path === '/warehouse-analytics') return role === USER_ROLES.MANAGER || role === USER_ROLES.ANALYST;
-    if (item.path === '/shipments' || item.path === '/warehouse-transfers' || item.path === '/delay-reports') {
-      return role === USER_ROLES.MANAGER || role === USER_ROLES.COORDINATOR;
-    }
-    return true;
-  });
+  const visibleNavItems = SIDEBAR_NAV_ITEMS.filter((item) => canAccessRoute(user?.role, item.allowedRoles));
 
   return (
     <>

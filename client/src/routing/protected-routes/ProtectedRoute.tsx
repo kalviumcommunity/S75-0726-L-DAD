@@ -4,7 +4,7 @@ import Loader from '../../components/common/Loader';
 import AccessDeniedPage from '../../features/not-found/pages/AccessDeniedPage';
 import { canAccessRoute } from '../../utils/permissions';
 
-const ProtectedRoute = ({ allowedRoles }: { allowedRoles?: string[] }) => {
+const ProtectedRoute = ({ allowedRoles }: { allowedRoles?: readonly string[] }) => {
   const { isAuthenticated, loading, user } = useAuth();
 
   if (loading) {

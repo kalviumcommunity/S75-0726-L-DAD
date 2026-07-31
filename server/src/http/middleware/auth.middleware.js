@@ -34,8 +34,12 @@ async function authenticateToken(req, res, next) {
   }
 }
 
+authenticateToken._rbac = {
+  type: 'authenticateToken',
+};
+
 function authorizeRoles(...allowedRoles) {
-  return (req, res, next) => {
+  const middleware = (req, res, next) => {
     if (!req.user?.role) {
       return res.status(403).json({
         success: false,
@@ -56,6 +60,13 @@ function authorizeRoles(...allowedRoles) {
 
     return next();
   };
+
+  middleware._rbac = {
+    type: 'authorizeRoles',
+    allowedRoles,
+  };
+
+  return middleware;
 }
 
 module.exports = {
