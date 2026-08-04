@@ -13,7 +13,7 @@ const SHIPMENT_STATUS_FLOW = Object.freeze({
   [SHIPMENT_STATUSES.DELIVERED]: [],
 });
 
-const SHIPMENT_POPULATE = true;
+
 
 function createServiceError(statusCode, message, details) {
   const error = new Error(message);
@@ -67,10 +67,17 @@ function normalizeShipment(document, { expandUsers = false } = {}) {
     expectedDeliveryDate: formatDate(shipment.expectedDeliveryDate),
     actualDeliveryDate: formatDate(shipment.actualDeliveryDate),
     currentLocation: shipment.currentLocation,
+    assignedWarehouse: shipment.assignedWarehouse || null,
     createdBy: formatUserRef(shipment.createdBy, expandUsers),
     updatedBy: formatUserRef(shipment.updatedBy, expandUsers),
     createdAt: formatDate(shipment.createdAt),
     updatedAt: formatDate(shipment.updatedAt),
+    isArchived: shipment.isArchived || false,
+    archivedAt: formatDate(shipment.archivedAt),
+    archivedBy: formatUserRef(shipment.archivedBy, expandUsers),
+    isDeleted: shipment.isDeleted || false,
+    deletedAt: formatDate(shipment.deletedAt),
+    deletedBy: formatUserRef(shipment.deletedBy, expandUsers),
   };
 }
 
@@ -135,6 +142,47 @@ function buildSortObject(sortBy, sortOrder) {
   return { [sortBy]: sortOrder === 'asc' ? 1 : -1 };
 }
 
+function ensureBulkSelectionFound(shipments, shipmentIds) {
+  const shipmentMap = new Map(shipments.map((shipment) => [shipment.shipmentId, shipment]));
+  const missingShipmentIds = shipmentIds.filter((shipmentId) => !shipmentMap.has(shipmentId));
+
+  if (missingShipmentIds.length > 0) {
+    throw createServiceError(
+      404,
+      'Some selected shipments could not be found',
+      missingShipmentIds.map((shipmentId) => `Shipment ${shipmentId} was not found`),
+    );
+  }
+
+  return shipmentIds.map((shipmentId) => shipmentMap.get(shipmentId));
+}
+
+async function getShipmentsForBulkValidation(shipmentIds) {
+  const shipments = await ShipmentRepository.findShipmentsByBusinessKeys(shipmentIds, {
+    includeArchived: true,
+    includeDeleted: true,
+  });
+
+  return ensureBulkSelectionFound(shipments, shipmentIds);
+}
+
+function throwIfBulkValidationFails(validationErrors) {
+  if (validationErrors.length > 0) {
+    throw createServiceError(422, 'Bulk shipment validation failed', validationErrors);
+  }
+}
+
+async function recordBulkShipmentActivity(action, actorId, shipments, metadataBuilder) {
+  await Promise.all(
+    shipments.map((shipment) => logActivity(action, actorId, {
+      entityType: 'Shipment',
+      entityId: shipment._id,
+      shipmentId: shipment.shipmentId,
+      ...(metadataBuilder ? metadataBuilder(shipment) : {}),
+    })),
+  );
+}
+
 async function createShipment(input, actorId) {
   try {
     const shipment = await ShipmentRepository.createShipment({
@@ -167,19 +215,21 @@ async function createShipment(input, actorId) {
   }
 }
 
-async function getShipmentByBusinessKey(shipmentId) {
-  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: SHIPMENT_POPULATE });
+async function getShipmentByBusinessKey(shipmentId, { expand = [] } = {}) {
+  const expandUsers = expand.includes('user');
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: expandUsers });
 
   if (!shipment) {
     throw createServiceError(404, 'Shipment not found');
   }
 
   return {
-    shipment: normalizeShipment(shipment, { expandUsers: true }),
+    shipment: normalizeShipment(shipment, { expandUsers }),
   };
 }
 
 async function listShipments(input) {
+  const expandUsers = input.expand?.includes('user');
   const filter = buildShipmentFilter(input);
   const sort = buildSortObject(input.sortBy, input.sortOrder);
   const skip = (input.page - 1) * input.limit;
@@ -187,7 +237,7 @@ async function listShipments(input) {
   const [totalItems, shipments] = await Promise.all([
     ShipmentRepository.countShipments(filter),
     ShipmentRepository.listShipments(filter, {
-      populate: SHIPMENT_POPULATE,
+      populate: expandUsers,
       sort,
       skip,
       limit: input.limit,
@@ -195,7 +245,7 @@ async function listShipments(input) {
   ]);
 
   return {
-    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers: true })),
+    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers })),
     meta: {
       page: input.page,
       limit: input.limit,
@@ -255,22 +305,157 @@ async function updateShipment(shipmentId, input, actorId) {
   };
 }
 
-async function deleteShipment(shipmentId) {
-  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId);
+async function deleteShipment(shipmentId, actorId) {
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, {
+    includeArchived: true,
+    includeDeleted: true,
+  });
 
   if (!shipment) {
     throw createServiceError(404, 'Shipment not found');
   }
 
-  const dependencyCounts = await ShipmentRepository.countShipmentDependencies(shipment._id);
-  if (dependencyCounts.totalCount > 0) {
-    throw createServiceError(409, 'Shipment cannot be deleted because dependent transfer or delay records exist', dependencyCounts);
+  if (shipment.isDeleted) {
+    throw createServiceError(409, 'Shipment is already deleted');
   }
 
-  await ShipmentRepository.deleteShipment(shipment);
+  const [deletedShipment, dependencyResult] = await Promise.all([
+    ShipmentRepository.softDeleteShipment(shipment, actorId),
+    ShipmentRepository.archiveShipmentDependencies(shipment._id, actorId),
+  ]);
+
+  await logActivity(ACTIVITY_TYPES.SHIPMENT_DELETED, actorId, {
+    entityType: 'Shipment',
+    entityId: deletedShipment._id,
+    shipmentId: deletedShipment.shipmentId,
+    archivedTransfers: dependencyResult.archivedTransfers,
+    archivedDelays: dependencyResult.archivedDelays,
+  });
 
   return {
     shipmentId,
+    deletedTransfers: dependencyResult.archivedTransfers,
+    deletedDelays: dependencyResult.archivedDelays,
+  };
+}
+
+async function archiveShipmentByBusinessKey(shipmentId, actorId) {
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, {
+    includeArchived: true,
+    includeDeleted: true,
+  });
+
+  if (!shipment) {
+    throw createServiceError(404, 'Shipment not found');
+  }
+
+  if (shipment.isDeleted) {
+    throw createServiceError(409, 'Shipment is deleted and cannot be archived');
+  }
+
+  if (shipment.isArchived) {
+    throw createServiceError(409, 'Shipment is already archived');
+  }
+
+  const [archivedShipment, dependencyResult] = await Promise.all([
+    ShipmentRepository.archiveShipment(shipment, actorId),
+    ShipmentRepository.archiveShipmentDependencies(shipment._id, actorId),
+  ]);
+
+  await logActivity(ACTIVITY_TYPES.SHIPMENT_ARCHIVED, actorId, {
+    entityType: 'Shipment',
+    entityId: archivedShipment._id,
+    shipmentId: archivedShipment.shipmentId,
+    archivedTransfers: dependencyResult.archivedTransfers,
+    archivedDelays: dependencyResult.archivedDelays,
+  });
+
+  return {
+    shipmentId,
+    archivedTransfers: dependencyResult.archivedTransfers,
+    archivedDelays: dependencyResult.archivedDelays,
+  };
+}
+
+async function restoreShipmentByBusinessKey(shipmentId, actorId) {
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, {
+    includeArchived: true,
+    includeDeleted: true,
+  });
+
+  if (!shipment) {
+    throw createServiceError(404, 'Shipment not found');
+  }
+
+  if (!shipment.isArchived) {
+    throw createServiceError(409, 'Shipment is not archived');
+  }
+
+  if (shipment.isDeleted) {
+    throw createServiceError(409, 'Deleted shipments cannot be restored from archive');
+  }
+
+  const [restoredShipment, dependencyResult] = await Promise.all([
+    ShipmentRepository.restoreShipment(shipment, actorId),
+    ShipmentRepository.restoreShipmentDependencies(shipment._id, actorId),
+  ]);
+
+  await logActivity(ACTIVITY_TYPES.SHIPMENT_RESTORED, actorId, {
+    entityType: 'Shipment',
+    entityId: restoredShipment._id,
+    shipmentId: restoredShipment.shipmentId,
+    restoredTransfers: dependencyResult.restoredTransfers,
+    restoredDelays: dependencyResult.restoredDelays,
+  });
+
+  return {
+    shipment: normalizeShipment(restoredShipment, { expandUsers: false }),
+    restoredTransfers: dependencyResult.restoredTransfers,
+    restoredDelays: dependencyResult.restoredDelays,
+  };
+}
+
+async function listArchivedShipments(input) {
+  const archivedFilter = { ...buildShipmentFilter(input), isArchived: true };
+  const sort = buildSortObject(input.sortBy || 'archivedAt', input.sortOrder || 'desc');
+  const skip = (input.page - 1) * input.limit;
+
+  const [totalItems, shipments] = await Promise.all([
+    ShipmentRepository.countShipments(archivedFilter, { includeArchived: true }),
+    ShipmentRepository.listShipments(archivedFilter, {
+      populate: SHIPMENT_POPULATE,
+      populateArchivedBy: true,
+      sort,
+      skip,
+      limit: input.limit,
+      includeArchived: true,
+    }),
+  ]);
+
+  return {
+    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers: true })),
+    meta: {
+      page: input.page,
+      limit: input.limit,
+      totalItems,
+      totalPages: totalItems === 0 ? 0 : Math.ceil(totalItems / input.limit),
+    },
+  };
+}
+
+async function getArchivedShipmentByBusinessKey(shipmentId) {
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, {
+    populate: SHIPMENT_POPULATE,
+    populateArchivedBy: true,
+    includeArchived: true,
+  });
+
+  if (!shipment || !shipment.isArchived) {
+    throw createServiceError(404, 'Archived shipment not found');
+  }
+
+  return {
+    shipment: normalizeShipment(shipment, { expandUsers: true }),
   };
 }
 
@@ -281,8 +466,8 @@ async function getShipmentTimeline(shipmentId) {
   }
 
   const [transfers, delays, activities] = await Promise.all([
-    WarehouseTransfer.find({ shipment: shipment._id }).sort({ transferTimestamp: 1 }).lean(),
-    DelayReport.find({ shipment: shipment._id }).sort({ delayTimestamp: 1 }).lean(),
+    WarehouseTransfer.find({ shipment: shipment._id, isArchived: { $ne: true } }).sort({ transferTimestamp: 1 }).lean(),
+    DelayReport.find({ shipment: shipment._id, isArchived: { $ne: true } }).sort({ delayTimestamp: 1 }).lean(),
     AuditLog.find({ 'metadata.shipmentId': shipmentId }).sort({ createdAt: 1 }).lean(),
   ]);
 
@@ -348,12 +533,233 @@ async function getShipmentTimeline(shipmentId) {
   };
 }
 
+async function bulkUpdateShipmentStatus(input, actorId) {
+  const shipments = await getShipmentsForBulkValidation(input.shipmentIds);
+  const validationErrors = [];
+
+  shipments.forEach((shipment) => {
+    if (shipment.isDeleted) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is deleted and cannot be updated`);
+      return;
+    }
+
+    if (shipment.isArchived) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is archived and cannot be updated`);
+      return;
+    }
+
+    try {
+      validateStatusTransition(shipment.currentStatus, input.currentStatus);
+    } catch (error) {
+      validationErrors.push(`Shipment ${shipment.shipmentId}: ${error.message}`);
+    }
+  });
+
+  throwIfBulkValidationFails(validationErrors);
+
+  const update = {
+    currentStatus: input.currentStatus,
+    updatedBy: actorId,
+    updatedAt: new Date(),
+  };
+
+  if (input.currentStatus === SHIPMENT_STATUSES.DELIVERED) {
+    update.actualDeliveryDate = new Date(input.actualDeliveryDate);
+  }
+
+  await ShipmentRepository.bulkWriteShipments(
+    shipments.map((shipment) => ({
+      updateOne: {
+        filter: { _id: shipment._id },
+        update: { $set: update },
+      },
+    })),
+  );
+
+  await recordBulkShipmentActivity(ACTIVITY_TYPES.SHIPMENT_UPDATED, actorId, shipments, () => ({
+    updatedFields: ['currentStatus', ...(input.currentStatus === SHIPMENT_STATUSES.DELIVERED ? ['actualDeliveryDate'] : [])],
+    currentStatus: input.currentStatus,
+    bulkAction: 'status-update',
+  }));
+
+  return {
+    processedCount: shipments.length,
+    shipmentIds: shipments.map((shipment) => shipment.shipmentId),
+    currentStatus: input.currentStatus,
+    actualDeliveryDate: input.currentStatus === SHIPMENT_STATUSES.DELIVERED ? formatDate(input.actualDeliveryDate) : null,
+  };
+}
+
+async function bulkArchiveShipments(input, actorId) {
+  const shipments = await getShipmentsForBulkValidation(input.shipmentIds);
+  const validationErrors = [];
+
+  shipments.forEach((shipment) => {
+    if (shipment.isDeleted) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is deleted and cannot be archived`);
+    } else if (shipment.isArchived) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is already archived`);
+    }
+  });
+
+  throwIfBulkValidationFails(validationErrors);
+
+  const archivedAt = new Date();
+
+  await ShipmentRepository.bulkWriteShipments(
+    shipments.map((shipment) => ({
+      updateOne: {
+        filter: { _id: shipment._id },
+        update: {
+          $set: {
+            isArchived: true,
+            archivedAt,
+            archivedBy: actorId,
+            updatedBy: actorId,
+            updatedAt: archivedAt,
+          },
+        },
+      },
+    })),
+  );
+
+  const dependencyResult = await ShipmentRepository.archiveShipmentDependenciesMany(
+    shipments.map((shipment) => shipment._id),
+    actorId,
+  );
+
+  await recordBulkShipmentActivity(ACTIVITY_TYPES.SHIPMENT_ARCHIVED, actorId, shipments, () => ({
+    bulkAction: 'archive',
+  }));
+
+  return {
+    processedCount: shipments.length,
+    shipmentIds: shipments.map((shipment) => shipment.shipmentId),
+    archivedTransfers: dependencyResult.archivedTransfers,
+    archivedDelays: dependencyResult.archivedDelays,
+  };
+}
+
+async function bulkDeleteShipments(input, actorId) {
+  const shipments = await getShipmentsForBulkValidation(input.shipmentIds);
+  const validationErrors = [];
+
+  shipments.forEach((shipment) => {
+    if (shipment.isDeleted) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is already deleted`);
+    }
+  });
+
+  throwIfBulkValidationFails(validationErrors);
+
+  const deletedAt = new Date();
+
+  await ShipmentRepository.bulkWriteShipments(
+    shipments.map((shipment) => ({
+      updateOne: {
+        filter: { _id: shipment._id },
+        update: {
+          $set: {
+            isDeleted: true,
+            deletedAt,
+            deletedBy: actorId,
+            updatedBy: actorId,
+            updatedAt: deletedAt,
+          },
+        },
+      },
+    })),
+  );
+
+  const dependencyResult = await ShipmentRepository.archiveShipmentDependenciesMany(
+    shipments.map((shipment) => shipment._id),
+    actorId,
+  );
+
+  await recordBulkShipmentActivity(ACTIVITY_TYPES.SHIPMENT_DELETED, actorId, shipments, () => ({
+    bulkAction: 'soft-delete',
+  }));
+
+  return {
+    processedCount: shipments.length,
+    shipmentIds: shipments.map((shipment) => shipment.shipmentId),
+    archivedTransfers: dependencyResult.archivedTransfers,
+    archivedDelays: dependencyResult.archivedDelays,
+  };
+}
+
+async function bulkAssignWarehouse(input, actorId) {
+  const shipments = await getShipmentsForBulkValidation(input.shipmentIds);
+  const validationErrors = [];
+  const requestedWarehouse = input.assignedWarehouse.trim().toLowerCase();
+
+  shipments.forEach((shipment) => {
+    if (shipment.isDeleted) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is deleted and cannot be reassigned`);
+      return;
+    }
+
+    if (shipment.isArchived) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is archived and cannot be reassigned`);
+      return;
+    }
+
+    if (shipment.currentStatus === SHIPMENT_STATUSES.DELIVERED) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} has been delivered and cannot be reassigned`);
+      return;
+    }
+
+    if (String(shipment.assignedWarehouse || '').trim().toLowerCase() === requestedWarehouse) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is already assigned to ${input.assignedWarehouse}`);
+    }
+  });
+
+  throwIfBulkValidationFails(validationErrors);
+
+  const updatedAt = new Date();
+
+  await ShipmentRepository.bulkWriteShipments(
+    shipments.map((shipment) => ({
+      updateOne: {
+        filter: { _id: shipment._id },
+        update: {
+          $set: {
+            assignedWarehouse: input.assignedWarehouse,
+            updatedBy: actorId,
+            updatedAt,
+          },
+        },
+      },
+    })),
+  );
+
+  await recordBulkShipmentActivity(ACTIVITY_TYPES.SHIPMENT_UPDATED, actorId, shipments, () => ({
+    updatedFields: ['assignedWarehouse'],
+    assignedWarehouse: input.assignedWarehouse,
+    bulkAction: 'warehouse-assignment',
+  }));
+
+  return {
+    processedCount: shipments.length,
+    shipmentIds: shipments.map((shipment) => shipment.shipmentId),
+    assignedWarehouse: input.assignedWarehouse,
+  };
+}
+
 module.exports = {
   createShipment,
   getShipmentByBusinessKey,
   listShipments,
   updateShipment,
   deleteShipment,
+  bulkUpdateShipmentStatus,
+  bulkArchiveShipments,
+  bulkDeleteShipments,
+  bulkAssignWarehouse,
+  archiveShipmentByBusinessKey,
+  restoreShipmentByBusinessKey,
+  listArchivedShipments,
+  getArchivedShipmentByBusinessKey,
   getShipmentTimeline,
   normalizeShipment,
   validateStatusTransition,

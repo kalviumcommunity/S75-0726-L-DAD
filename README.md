@@ -1,539 +1,112 @@
-# L-DAD - Logistics Delay Analytics Dashboard
+# L-DAD — Logistics Delay Analytics Dashboard
 
-> A MERN Stack web application for centralized shipment tracking, delay management, warehouse transfer monitoring, and operational reporting.
+L-DAD is a MERN application for authenticated shipment tracking, warehouse operations, delay reporting, analytics, and CSV exports.
 
----
+## Architecture
 
-## Table of Contents
+- `client/` — React 18, TypeScript, Vite, Tailwind CSS, Axios, React Router, and Recharts.
+- `server/` — Express 4 REST API with Mongoose, JWT authentication, role-based access control, and CSV export.
+- `docs/` — API reference, schema notes, Postman collection, QA artefacts, and the final readiness checklist.
 
-- Project Overview
-- Problem Statement
-- Proposed Solution
-- Objectives
-- Features
-- System Workflow
-- System Architecture
-- Technology Stack
-- Database Schema
-- Folder Structure
-- Installation
-- Environment Variables
-- Running the Application
-- API Endpoints
-- User Roles
-- Functional Requirements
-- Non-Functional Requirements
-- Screenshots
-- Future Enhancements
-- Success Metrics
-- Contributors
-- License
+Backend code is organized by domain module (`auth`, `shipments`, `dashboard`, `reports`, and so on). Each module owns its routes, controller, service, model, and repository where needed. Frontend pages are feature-oriented under `client/src/features`; reusable UI and API code live in `components`, `services`, and `context`.
 
----
+## Prerequisites
 
-# Project Overview
+- Node.js 18 or later
+- npm 9 or later
+- MongoDB (local or hosted)
 
-## About
+## Setup
 
-L-DAD (Logistics Delay Analytics Dashboard) is a centralized logistics management system built using the MERN Stack.
-
-The application combines shipment information, warehouse transfers, and delay reports into a single dashboard, making it easier for logistics teams to monitor shipment progress and generate operational reports.
-
-Instead of maintaining multiple spreadsheets and disconnected systems, L-DAD provides a single platform for shipment visibility.
-
----
-
-# Problem Statement
-
-Many logistics companies maintain shipment scans, warehouse transfers, and delay reports across different systems.
-
-Because these systems are disconnected, logistics teams face several challenges:
-
-- Delays are noticed only after customer complaints.
-- Shipment history is difficult to track.
-- Warehouse bottlenecks remain unnoticed.
-- Reporting takes significant manual effort.
-- Decision-making becomes reactive.
-
----
-
-# Proposed Solution
-
-L-DAD centralizes logistics data into one application where users can
-
-- Track shipments
-- Update shipment status
-- Record warehouse transfers
-- Maintain delay reports
-- Monitor operational performance
-- Export reports
-
-This provides complete shipment visibility from dispatch to delivery.
-
----
-
-# Objectives
-
-The project aims to:
-
-- Centralize logistics information
-- Improve shipment visibility
-- Reduce dependency on spreadsheets
-- Simplify operational reporting
-- Monitor shipment delays
-- Improve operational decision making
-
----
-
-# Features
-
-## Authentication
-
-- JWT login and logout
-- Authenticated profile lookup
-- Role-based access control on protected routes
-
----
-
-## Shipment Management
-
-- Create shipment
-- Update shipment
-- Delete shipment
-- View shipment
-- View shipment timeline
-
-Shipment Status
-
-```
-Dispatched
-      ↓
-In Transit
-      ↓
-At Warehouse
-      ↓
-Delayed
-      ↓
-Delivered
-```
-
----
-
-## Warehouse Transfer
-
-- Transfer model is present in the schema layer
-- Transfer routes are not currently mounted in the live server build
-
----
-
-## Delay Reports
-
-- Delay report model is present in the schema layer
-- Delay report routes are not currently mounted in the live server build
-
----
-
-## Shipment Timeline
-
-Displays all shipment activities ordered by timestamp.
-
-Example
-
-```
-Dispatched
-
-↓
-
-Warehouse Scan
-
-↓
-
-Warehouse Transfer
-
-↓
-
-Delay Report
-
-↓
-
-Delivered
-```
-
----
-
-## Dashboard
-
-Displays
-
-- Total Shipments
-- Delayed Shipments
-- Delivered Shipments
-- Shipment Status Counts
-- Delay Reasons Chart
-- Average Delivery Time
-
----
-
-## Reports
-
-- Export shipment data to CSV
-- Export delay report data to CSV
-
----
-
-## QA & API Assets
-
-The project now includes the following QA and documentation artifacts:
-
-- Postman collection: `docs/L-DAD-API-Collection.postman_collection.json`
-- Bug report: `docs/bug-report.md`
-- API documentation: `docs/api-documentation.md`
-
----
-
-# System Workflow
-
-```
-User Login
-      │
-      ▼
-Dashboard
-      │
-      ├──────────────┐
-      ▼              ▼
-Shipments      Delay Reports
-      │              │
-      ▼              ▼
-Warehouse Transfers
-      │
-      ▼
-Timeline
-      │
-      ▼
-Dashboard Analytics
-      │
-      ▼
-CSV Export
-```
-
----
-
-# System Architecture
-
-```
-                 React Frontend
-
-                        │
-
-                 REST API (Express)
-
-                        │
-
-             Business Logic Layer
-
-                        │
-
-                MongoDB Database
-```
-
----
-
-# Technology Stack
-
-## Frontend
-
-- React
-- React Router
-- CSS
-- Recharts
-
-## Backend
-
-- Node.js
-- Express.js
-
-## Database
-
-- MongoDB
-- Mongoose
-
-## Authentication
-
-- JWT
-- bcrypt
-
-## Export
-
-- json2csv
-
----
-
-# Database Schema
-
-## User
-
-| Field | Type |
-|--------|------|
-| Name | String |
-| Email | String |
-| Password | String |
-| Role | Manager / Analyst / Coordinator |
-
----
-
-## Shipment
-
-| Field | Type |
-|--------|------|
-| shipmentId | String |
-| origin | String |
-| destination | String |
-| status | String |
-| dispatchDate | Date |
-| deliveryDate | Date |
-
----
-
-## Warehouse Transfer
-
-| Field | Type |
-|--------|------|
-| shipmentId | String |
-| fromWarehouse | String |
-| toWarehouse | String |
-| timestamp | Date |
-
----
-
-## Delay Report
-
-| Field | Type |
-|--------|------|
-| shipmentId | String |
-| reason | String |
-| timestamp | Date |
-
----
-
-# Folder Structure
-
-```text
-L-DAD/
-
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   └── App.jsx
-│   └── package.json
-│
-├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── utils/
-│   └── server.js
-│
-├── README.md
-└── .env
-```
-
----
-
-# Installation
-
-Clone the repository
+Install the backend and frontend dependencies:
 
 ```bash
-git clone <repository-url>
+npm --prefix server install
+npm --prefix client install
 ```
 
-Backend
-
-```bash
-cd server
-npm install
-```
-
-Frontend
-
-```bash
-cd client
-npm install
-```
-
----
-
-# Environment Variables
+Create `server/.env` from `server/.env.example`:
 
 ```env
-PORT=
-
-MONGO_URI=
-
-JWT_SECRET=
+PORT=5000
+MONGO_URI=mongodb://localhost:27017/ldad
+JWT_SECRET=replace-with-a-long-random-secret
 ```
 
----
+Optionally create `client/.env` when the API is not running at the default address:
 
-# Running the Project
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
 
-Backend
+## Run and verify
+
+From the repository root:
 
 ```bash
 npm run dev
 ```
 
-Frontend
+The client is served on `http://localhost:5173` and the API on `http://localhost:5000`. The health endpoint is `GET /health`.
+
+Useful checks:
 
 ```bash
-npm run dev
+npm --prefix client run build
+npm --prefix server test
+npm --prefix server run seed
 ```
 
----
+## Roles
 
-# API Endpoints
+| Role | Access |
+| --- | --- |
+| Manager | Full operational access, user management, audit logs, and admin logs |
+| Analyst | Dashboard, warehouse analytics, reports, shipment read access, and search |
+| Coordinator | Shipment and operational record management, dashboard, and search |
 
-## Authentication
+## API overview
 
-```
-POST /api/auth/register
-POST /api/auth/login
-GET /api/auth/me
-POST /api/auth/logout
-```
+All `/api` routes except registration/login require a bearer token. The API consistently returns `{ success, message?, data?, meta? }`; list endpoints include pagination metadata where applicable.
 
-## Shipments
+| Area | Endpoint base | Available operations |
+| --- | --- | --- |
+| Authentication | `/api/auth` | Register, login, logout, current profile, profile/password/preferences updates |
+| Users | `/api/users` | Manager-only list, edit, and active-status updates |
+| Shipments | `/api/shipments` | List, create, get, update, delete, and timeline |
+| Transfers | `/api/transfers` | Create warehouse transfer |
+| Delay reports | `/api/delays` | Create delay report |
+| Dashboard | `/api/dashboard` | Summary, overview, analytics, trends, status counts, delay breakdown, delivery time, recent shipments |
+| Warehouse analytics | `/api/warehouse-analytics` | Warehouse summary and named warehouse details |
+| Reports | `/api/reports` | Shipment and delay-report CSV exports |
+| Activity logs | `/api/activity`, `/api/audit-logs` | Paginated activity history |
+| Search | `/api/search` | Authenticated global search across shipments, transfers, and delay reports |
+| Admin | `/api/admin/logs/*` | Manager-only operational log views |
 
-```
-GET /api/shipments
-GET /api/shipments/:id
-GET /api/shipments/:id/timeline
-POST /api/shipments
-PUT /api/shipments/:id
-PATCH /api/shipments/:id
-DELETE /api/shipments/:id
-```
+For request and response details, use [the API documentation](docs/api-documentation.md) and the included [Postman collection](docs/L-DAD-API-Collection.postman_collection.json).
 
-## Dashboard
+## Data model
 
-```
-GET /api/dashboard/summary
-GET /api/dashboard/overview
-GET /api/dashboard/status-counts
-GET /api/dashboard/delay-breakdown
-GET /api/dashboard/average-delivery-time
-GET /api/dashboard/recent
-```
+Core collections are `User`, `Shipment`, `WarehouseTransfer`, `DelayReport`, and `AuditLog`. Shipment IDs are unique, normalized to uppercase, and searchable. Transfer and delay records reference their shipment. See [database schema documentation](docs/database-schema.md) for field-level information.
 
-## Reports
+## Project quality status
 
-```
-GET /api/reports/shipments/csv
-GET /api/reports/delays/csv
-```
+- Warehouse transfers and delay reports are mounted at runtime and available through the API.
+- Search is authenticated and returns purpose-built result summaries rather than full database documents.
+- Warehouse summary analytics use one MongoDB aggregation instead of repeated per-warehouse count queries.
+- Client and server validation checks pass as of the latest review. Production deployment still requires a secure environment configuration and a reachable MongoDB instance.
 
-## Activity Log
+## Project status
 
-```
-GET /api/activity
-```
+- Added cleanup scripts to `package.json` to remove `client/dist` and `server/logs` directories.
+- Optimized API responses by adding an `expand` parameter to the `listShipments` and `getShipmentByBusinessKey` functions.
+- Standardized project structure by adding `__tests__` directories to all modules.
 
-## Current Status
+## Documentation
 
-- Authenticated shipment, dashboard, and report routes are implemented and documented.
-- Warehouse transfer and delay-report route modules are present in the codebase but not yet mounted in the runtime server build.
-- Full end-to-end QA remains dependent on a reachable MongoDB instance.
-
-```
-
----
-
-# User Roles
-
-| Role | Responsibilities |
-|------|------------------|
-| Operations Manager | Monitor shipment status and download reports |
-| Logistics Analyst | Analyze shipment trends and generate reports |
-| Delivery Coordinator | Update shipment status and warehouse transfers |
-
----
-
-# Functional Requirements
-
-- CRUD operations for shipments
-- CRUD operations for warehouse transfers
-- CRUD operations for delay reports
-- Dashboard analytics
-- Shipment timeline
-- CSV export
-
----
-
-# Non-Functional Requirements
-
-### Performance
-
-Dashboard should load efficiently for small and medium datasets.
-
-### Security
-
-JWT Authentication and password encryption.
-
-### Scalability
-
-Supports future expansion with standard MongoDB collections.
-
-### Usability
-
-Responsive React interface with simple navigation.
-
----
-
-# Screenshots
-
-> Add application screenshots here.
-
-- Login Page
-- Dashboard
-- Shipments
-- Timeline
-- Reports
-
----
-
-# Future Enhancements
-
-- Real-time notifications
-- Predictive delay analytics
-- Route optimization
-- Interactive maps
-- PDF reports
-- Mobile application
-
----
-
-# Success Metrics
-
-- Centralized shipment tracking
-- Faster visibility of delays
-- Reduced manual reporting
-- Improved operational efficiency
-
----
-
-# Contributors
-
-Dhanya Lakshmi S S
-
----
-
-# License
-
-This project is licensed under the MIT License.
+- [API documentation](docs/api-documentation.md)
+- [API specification](docs/api-specification.md)
+- [Frontend architecture](docs/frontend-architecture.md)
+- [Production documentation](docs/L-DAD-Production-Documentation.md)
+- [Final project readiness checklist](docs/final-project-readiness-checklist.md)
+- [Optimization report](docs/optimization-report.md)

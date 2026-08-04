@@ -5,6 +5,9 @@ const {
   validateCreateShipmentInput,
   validateUpdateShipmentInput,
   validateShipmentQueryInput,
+  validateBulkShipmentSelectionInput,
+  validateBulkStatusUpdateInput,
+  validateBulkWarehouseAssignmentInput,
 } = require('../validators/shipment.validators');
 const { SHIPMENT_STATUSES } = require('../../../constants/logistics.constants');
 
@@ -46,4 +49,30 @@ test('shipment query validation rejects invalid dateField', () => {
   const { errors } = validateShipmentQueryInput({ dateField: 'invalidField' });
 
   assert(errors.some((error) => error.includes('dateField must be one of')));
+});
+
+test('bulk shipment selection rejects duplicate shipment ids', () => {
+  const { errors } = validateBulkShipmentSelectionInput({
+    shipmentIds: ['LDAD-SHP-1001', 'ldad-shp-1001'],
+  });
+
+  assert(errors.includes('shipmentIds must not contain duplicate shipmentIds'));
+});
+
+test('bulk status update requires delivery date for delivered status', () => {
+  const { errors } = validateBulkStatusUpdateInput({
+    shipmentIds: ['LDAD-SHP-1001'],
+    currentStatus: SHIPMENT_STATUSES.DELIVERED,
+  });
+
+  assert(errors.includes('actualDeliveryDate is required when currentStatus is Delivered'));
+});
+
+test('bulk warehouse assignment validates assigned warehouse', () => {
+  const { errors } = validateBulkWarehouseAssignmentInput({
+    shipmentIds: ['LDAD-SHP-1001'],
+    assignedWarehouse: '',
+  });
+
+  assert(errors.includes('assignedWarehouse is required'));
 });

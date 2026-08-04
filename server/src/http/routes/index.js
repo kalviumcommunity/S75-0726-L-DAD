@@ -1,34 +1,33 @@
 const router = require('express').Router();
-
-function tryMount(routePath, basePath) {
-  try {
-    // eslint-disable-next-line import/no-dynamic-require
-    const moduleRouter = require(routePath);
-    if (moduleRouter) router.use(basePath, moduleRouter);
-  } catch (err) {
-    // Keep server startable even if modules are not wired yet.
-    // eslint-disable-next-line no-console
-    console.warn('[server][routes] Skipping mount:', routePath);
-  }
-}
+const authRoutes = require('../../modules/auth/routes');
+const userRoutes = require('../../modules/users/routes');
+const shipmentRoutes = require('../../modules/shipments/routes');
+const warehouseTransferRoutes = require('../../modules/warehouse-transfers/routes');
+const delayReportRoutes = require('../../modules/delay-reports/routes');
+const reportRoutes = require('../../modules/reports/routes/report.routes');
+const activityLogRoutes = require('../../modules/activity-log/routes');
+const dashboardRoutes = require('../../modules/dashboard/routes/dashboard.routes');
+const warehouseAnalyticsRoutes = require('../../modules/warehouse-analytics/routes/warehouse-analytics.routes');
+const searchRoutes = require('../../modules/search/routes');
+const adminRoutes = require('../../modules/admin/routes/admin.routes');
 
 function registerHttpRoutes() {
-  // Modules
-  tryMount('../../modules/auth/routes', '/auth');
-  tryMount('../../modules/users/routes', '/users');
-  tryMount('../../modules/shipments/routes', '/shipments');
-  tryMount('../../modules/warehouse-transfers/routes', '/transfers');
-  tryMount('../../modules/delay-reports/routes', '/delays');
-  tryMount('../../modules/reports/routes/report.routes', '/reports');
-  tryMount('../../modules/activity-log/routes', '/activity');
-  tryMount('../../modules/activity-log/routes', '/audit-logs');
-  tryMount('../../modules/dashboard/routes/dashboard.routes', '/dashboard');
-  tryMount('../../modules/search/routes', '/search');
-  tryMount('../../modules/admin/routes/admin.routes', '/admin');
+  // Explicit imports fail fast when a required route module is broken.
+  router.use('/auth', authRoutes);
+  router.use('/users', userRoutes);
+  router.use('/shipments', shipmentRoutes);
+  router.use('/transfers', warehouseTransferRoutes);
+  router.use('/delays', delayReportRoutes);
+  router.use('/reports', reportRoutes);
+  router.use('/activity', activityLogRoutes);
+  router.use('/audit-logs', activityLogRoutes);
+  router.use('/dashboard', dashboardRoutes);
+  router.use('/warehouse-analytics', warehouseAnalyticsRoutes);
+  router.use('/search', searchRoutes);
+  router.use('/admin', adminRoutes);
 
   // Health is handled in app/server.js
   return router;
 }
 
 module.exports = { registerHttpRoutes };
-

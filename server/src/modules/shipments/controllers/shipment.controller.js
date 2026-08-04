@@ -4,6 +4,14 @@ const {
   listShipments,
   updateShipment: updateShipmentService,
   deleteShipment: deleteShipmentService,
+  bulkUpdateShipmentStatus,
+  bulkArchiveShipments,
+  bulkDeleteShipments,
+  bulkAssignWarehouse,
+  archiveShipmentByBusinessKey,
+  restoreShipmentByBusinessKey,
+  listArchivedShipments,
+  getArchivedShipmentByBusinessKey,
   getShipmentTimeline,
 } = require('../services/shipment.service');
 const {
@@ -11,6 +19,9 @@ const {
   validateUpdateShipmentInput,
   validateShipmentQueryInput,
   validateShipmentIdParam,
+  validateBulkShipmentSelectionInput,
+  validateBulkStatusUpdateInput,
+  validateBulkWarehouseAssignmentInput,
 } = require('../validators/shipment.validators');
 const logger = require('../../../utils/logger');
 
@@ -81,7 +92,8 @@ async function getById(req, res) {
       return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
     }
 
-    const result = await getShipmentByBusinessKey(shipmentId);
+    const expand = req.query.expand ? req.query.expand.split(',') : [];
+    const result = await getShipmentByBusinessKey(shipmentId, { expand });
     return res.status(200).json({
       success: true,
       message: 'Shipment fetched successfully',
@@ -124,8 +136,160 @@ async function remove(req, res) {
       return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
     }
 
-    await deleteShipmentService(shipmentId);
-    return res.status(204).send();
+    await deleteShipmentService(shipmentId, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipment deleted successfully',
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkUpdateStatus(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkStatusUpdateInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkUpdateShipmentStatus(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipment statuses updated successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkArchive(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkShipmentSelectionInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkArchiveShipments(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipments archived successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkDelete(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkShipmentSelectionInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkDeleteShipments(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipments deleted successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function bulkAssign(req, res) {
+  try {
+    const { errors, normalizedInput } = validateBulkWarehouseAssignmentInput(req.body);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await bulkAssignWarehouse(normalizedInput, req.user?.userId);
+    return res.status(200).json({
+      success: true,
+      message: 'Warehouses assigned successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function archive(req, res) {
+  try {
+    const { isValid, shipmentId } = validateShipmentIdParam(req.params.id);
+    if (!isValid) {
+      return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
+    }
+
+    const result = await archiveShipmentByBusinessKey(shipmentId, req.user?.userId);
+    logger.logShipment('ARCHIVED', req.user?.userId, shipmentId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipment archived successfully',
+      data: result,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function restore(req, res) {
+  try {
+    const { isValid, shipmentId } = validateShipmentIdParam(req.params.id);
+    if (!isValid) {
+      return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
+    }
+
+    const result = await restoreShipmentByBusinessKey(shipmentId, req.user?.userId);
+    logger.logShipment('RESTORED', req.user?.userId, shipmentId);
+    return res.status(200).json({
+      success: true,
+      message: 'Shipment restored successfully',
+      data: result.shipment,
+      restoredTransfers: result.restoredTransfers,
+      restoredDelays: result.restoredDelays,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function getAllArchived(req, res) {
+  try {
+    const { errors, normalizedInput } = validateShipmentQueryInput(req.query);
+    if (errors.length > 0) {
+      return sendValidationError(res, errors);
+    }
+
+    const result = await listArchivedShipments(normalizedInput);
+    return res.status(200).json({
+      success: true,
+      message: 'Archived shipments fetched successfully',
+      data: result.shipments,
+      meta: result.meta,
+    });
+  } catch (error) {
+    return sendError(res, error);
+  }
+}
+
+async function getArchivedById(req, res) {
+  try {
+    const { isValid, shipmentId } = validateShipmentIdParam(req.params.id);
+    if (!isValid) {
+      return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
+    }
+
+    const result = await getArchivedShipmentByBusinessKey(shipmentId);
+    return res.status(200).json({
+      success: true,
+      message: 'Archived shipment fetched successfully',
+      data: result.shipment,
+    });
   } catch (error) {
     return sendError(res, error);
   }
@@ -155,5 +319,13 @@ module.exports = {
   getById,
   update,
   remove,
+  bulkUpdateStatus,
+  bulkArchive,
+  bulkDelete,
+  bulkAssign,
+  archive,
+  restore,
+  getAllArchived,
+  getArchivedById,
   getTimeline,
 };

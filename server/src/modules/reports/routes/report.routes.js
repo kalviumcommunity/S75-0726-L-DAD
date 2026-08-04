@@ -1,13 +1,26 @@
 const express = require('express');
 const { authenticateToken, authorizeRoles } = require('../../../http/middleware');
-const { exportShipments, exportDelayReports } = require('../controllers/report.controller');
+const {
+  previewShipments,
+  previewTransfers,
+  previewDelayReports,
+  exportShipments,
+  exportTransfers,
+  exportDelayReports,
+} = require('../controllers/report.controller');
 const { USER_ROLES } = require('../../../constants/logistics.constants');
 
 const router = express.Router();
 
 router.use(authenticateToken);
 
-router.get('/shipments/csv', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.COORDINATOR, USER_ROLES.ANALYST), exportShipments);
-router.get('/delays/csv', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.COORDINATOR, USER_ROLES.ANALYST), exportDelayReports);
+router.get('/shipments/preview', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), previewShipments);
+router.get('/shipments/csv', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), exportShipments);
+
+router.get('/transfers/preview', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), previewTransfers);
+router.get('/transfers/csv', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), exportTransfers);
+
+router.get('/delays/preview', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), previewDelayReports);
+router.get('/delays/csv', authorizeRoles(USER_ROLES.MANAGER, USER_ROLES.ANALYST), exportDelayReports);
 
 module.exports = router;

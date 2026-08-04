@@ -98,16 +98,18 @@ function buildDateFilter(fromDate, toDate, fieldName = 'createdAt') {
     }
   }
 
-  return Object.keys(range).length ? { [fieldName]: range } : {};
+  const dateFilter = Object.keys(range).length ? { [fieldName]: range } : {};
+  return { ...dateFilter, isArchived: { $ne: true } };
 }
 
 async function getTotals(filters = {}) {
+  const effectiveFilters = { ...filters, isArchived: { $ne: true } };
   const [totalShipments, deliveredShipments, delayedShipments, inTransitShipments, atWarehouseShipments] = await Promise.all([
-    Shipment.countDocuments(filters),
-    Shipment.countDocuments({ ...filters, currentStatus: SHIPMENT_STATUSES.DELIVERED }),
-    Shipment.countDocuments({ ...filters, currentStatus: SHIPMENT_STATUSES.DELAYED }),
-    Shipment.countDocuments({ ...filters, currentStatus: SHIPMENT_STATUSES.IN_TRANSIT }),
-    Shipment.countDocuments({ ...filters, currentStatus: SHIPMENT_STATUSES.AT_WAREHOUSE }),
+    Shipment.countDocuments(effectiveFilters),
+    Shipment.countDocuments({ ...effectiveFilters, currentStatus: SHIPMENT_STATUSES.DELIVERED }),
+    Shipment.countDocuments({ ...effectiveFilters, currentStatus: SHIPMENT_STATUSES.DELAYED }),
+    Shipment.countDocuments({ ...effectiveFilters, currentStatus: SHIPMENT_STATUSES.IN_TRANSIT }),
+    Shipment.countDocuments({ ...effectiveFilters, currentStatus: SHIPMENT_STATUSES.AT_WAREHOUSE }),
   ]);
 
   return {
@@ -120,8 +122,9 @@ async function getTotals(filters = {}) {
 }
 
 async function getStatusCounts(filters = {}) {
+  const effectiveFilters = { ...filters, isArchived: { $ne: true } };
   const pipeline = [
-    { $match: filters },
+    { $match: effectiveFilters },
     { $group: { _id: '$currentStatus', count: { $sum: 1 } } },
     { $project: { _id: 0, label: '$_id', count: 1 } },
     { $sort: { count: -1, label: 1 } },
@@ -131,8 +134,9 @@ async function getStatusCounts(filters = {}) {
 }
 
 async function getDelayCategoryCounts(filters = {}) {
+  const effectiveFilters = { ...filters, isArchived: { $ne: true } };
   const pipeline = [
-    { $match: filters },
+    { $match: effectiveFilters },
     { $group: { _id: '$delayCategory', count: { $sum: 1 } } },
     { $project: { _id: 0, label: '$_id', count: 1 } },
     { $sort: { count: -1, label: 1 } },
@@ -143,8 +147,9 @@ async function getDelayCategoryCounts(filters = {}) {
 
 async function getMonthlyShipmentTrends(fromDate, toDate) {
   const { filter, startDate, endDate } = buildTrendWindow(fromDate, toDate, 'createdAt');
+  const effectiveFilter = { ...filter, isArchived: { $ne: true } };
   const pipeline = [
-    { $match: filter },
+    { $match: effectiveFilter },
     {
       $group: {
         _id: {
@@ -185,10 +190,24 @@ async function getMonthlyShipmentTrends(fromDate, toDate) {
   }));
 }
 
-async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8) {
+async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8, route, status) {
   const { filter } = buildTrendWindow(fromDate, toDate, 'createdAt');
+  const effectiveFilter = { ...filter, isArchived: { $ne: true } };
+
+  if (status) {
+    effectiveFilter.currentStatus = status;
+  }
+
+  if (route) {
+    const [origin, destination] = route.split('_');
+    if (origin && destination) {
+      effectiveFilter.origin = origin;
+      effectiveFilter.destination = destination;
+    }
+  }
+
   const pipeline = [
-    { $match: filter },
+    { $match: effectiveFilter },
     {
       $group: {
         _id: {
@@ -276,8 +295,9 @@ async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8) {
 
 async function getWarehouseShipmentCounts(fromDate, toDate, limit = 8) {
   const { filter } = buildTrendWindow(fromDate, toDate, 'createdAt');
+  const effectiveFilter = { ...filter, isArchived: { $ne: true } };
   const pipeline = [
-    { $match: filter },
+    { $match: effectiveFilter },
     { $group: { _id: '$currentLocation', shipmentCount: { $sum: 1 } } },
     { $project: { _id: 0, warehouse: '$_id', shipmentCount: 1 } },
     { $sort: { shipmentCount: -1, warehouse: 1 } },
@@ -289,8 +309,9 @@ async function getWarehouseShipmentCounts(fromDate, toDate, limit = 8) {
 
 async function getDelayTrends(fromDate, toDate) {
   const { filter, startDate, endDate } = buildTrendWindow(fromDate, toDate, 'delayTimestamp');
+  const effectiveFilter = { ...filter, isArchived: { $ne: true } };
   const pipeline = [
-    { $match: filter },
+    { $match: effectiveFilter },
     {
       $group: {
         _id: {
@@ -318,10 +339,11 @@ async function getDelayTrends(fromDate, toDate) {
 }
 
 async function getAverageDeliveryTime(filters = {}) {
+  const effectiveFilters = { ...filters, isArchived: { $ne: true } };
   const pipeline = [
     {
       $match: {
-        ...filters,
+        ...effectiveFilters,
         currentStatus: SHIPMENT_STATUSES.DELIVERED,
         actualDeliveryDate: { $ne: null },
       },
@@ -356,7 +378,8 @@ async function getAverageDeliveryTime(filters = {}) {
 }
 
 async function getRecentShipments(limit = 10, filters = {}) {
-  const docs = await Shipment.find(filters)
+  const effectiveFilters = { ...filters, isArchived: { $ne: true } };
+  const docs = await Shipment.find(effectiveFilters)
     .sort({ createdAt: -1 })
     .limit(Number(limit) || 10)
     .select('shipmentId origin destination currentStatus dispatchDate expectedDeliveryDate actualDeliveryDate createdAt')
