@@ -86,20 +86,11 @@ const formatRouteMetricValue = (metric: RouteMetric, value: number) => {
 const AnalyticsChartsPanel = ({ analytics }: AnalyticsChartsPanelProps) => {
   const [routeMetric, setRouteMetric] = useState<RouteMetric>('shipmentCount');
 
-  if (!analytics) {
-    return (
-      <Card title="Analytics" subtitle="Loading interactive shipment insights.">
-        <p className="text-sm text-slate-500">Analytics charts are loading.</p>
-      </Card>
-    );
-  }
-
-  const hasMonthlyTrends = analytics.monthlyShipmentTrends.length > 0;
-  const hasRoutePerformance = analytics.deliveryPerformanceByRoute.length > 0;
-  const hasWarehouseCounts = analytics.warehouseShipmentCounts.length > 0;
-  const hasDelayTrends = analytics.delayTrends.length > 0;
-
   const monthlySummary = useMemo(() => {
+    if (!analytics) {
+      return [];
+    }
+
     const totals = analytics.monthlyShipmentTrends.reduce(
       (accumulator, item) => {
         accumulator.shipments += item.shipmentCount;
@@ -115,9 +106,13 @@ const AnalyticsChartsPanel = ({ analytics }: AnalyticsChartsPanelProps) => {
       { label: 'Delivered', value: formatCount(totals.delivered) },
       { label: 'Delayed', value: formatCount(totals.delayed) },
     ];
-  }, [analytics.monthlyShipmentTrends]);
+  }, [analytics]);
 
   const routeSummary = useMemo(() => {
+    if (!analytics) {
+      return [];
+    }
+
     const topRoute = analytics.deliveryPerformanceByRoute[0];
     const averageOnTimeRate = analytics.deliveryPerformanceByRoute.length
       ? analytics.deliveryPerformanceByRoute.reduce((sum, item) => sum + item.onTimeRate, 0) / analytics.deliveryPerformanceByRoute.length
@@ -131,9 +126,13 @@ const AnalyticsChartsPanel = ({ analytics }: AnalyticsChartsPanelProps) => {
       { label: 'Avg on-time', value: formatPercent(averageOnTimeRate) },
       { label: 'Avg delivery', value: formatHours(averageDeliveryHours) },
     ];
-  }, [analytics.deliveryPerformanceByRoute]);
+  }, [analytics]);
 
   const warehouseSummary = useMemo(() => {
+    if (!analytics) {
+      return [];
+    }
+
     const totalShipments = analytics.warehouseShipmentCounts.reduce((sum, item) => sum + item.shipmentCount, 0);
     const topWarehouse = analytics.warehouseShipmentCounts[0];
 
@@ -142,9 +141,13 @@ const AnalyticsChartsPanel = ({ analytics }: AnalyticsChartsPanelProps) => {
       { label: 'Shipment total', value: formatCount(totalShipments) },
       { label: 'Top hub', value: topWarehouse?.warehouse || 'N/A' },
     ];
-  }, [analytics.warehouseShipmentCounts]);
+  }, [analytics]);
 
   const delaySummary = useMemo(() => {
+    if (!analytics) {
+      return [];
+    }
+
     const totalDelays = analytics.delayTrends.reduce((sum, item) => sum + item.delayCount, 0);
     const peakMonth = analytics.delayTrends.reduce(
       (best, item) => (item.delayCount > (best?.delayCount || 0) ? item : best),
@@ -156,7 +159,20 @@ const AnalyticsChartsPanel = ({ analytics }: AnalyticsChartsPanelProps) => {
       { label: 'Peak month', value: peakMonth?.month || 'N/A' },
       { label: 'Peak count', value: formatCount(peakMonth?.delayCount || 0) },
     ];
-  }, [analytics.delayTrends]);
+  }, [analytics]);
+
+  if (!analytics) {
+    return (
+      <Card title="Analytics" subtitle="Loading interactive shipment insights.">
+        <p className="text-sm text-slate-500">Analytics charts are loading.</p>
+      </Card>
+    );
+  }
+
+  const hasMonthlyTrends = analytics.monthlyShipmentTrends.length > 0;
+  const hasRoutePerformance = analytics.deliveryPerformanceByRoute.length > 0;
+  const hasWarehouseCounts = analytics.warehouseShipmentCounts.length > 0;
+  const hasDelayTrends = analytics.delayTrends.length > 0;
 
   const selectedRouteMetric = routeMetricOptions.find((option) => option.key === routeMetric) || routeMetricOptions[0];
 

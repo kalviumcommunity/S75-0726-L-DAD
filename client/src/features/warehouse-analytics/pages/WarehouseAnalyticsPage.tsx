@@ -22,6 +22,7 @@ const WarehouseAnalyticsPage = () => {
   const [analytics, setAnalytics] = useState<WarehouseAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [detailsError, setDetailsError] = useState<string | null>(null);
   const [fromDate, setFromDate] = useState<string>('');
   const [toDate, setToDate] = useState<string>('');
   const [searchWarehouse, setSearchWarehouse] = useState<string>('');
@@ -54,6 +55,7 @@ const WarehouseAnalyticsPage = () => {
     setSelectedWarehouse(warehouseName);
     setDetailsLoading(true);
     setWarehouseDetails(null);
+    setDetailsError(null);
     try {
       const data = await warehouseAnalyticsApi.getWarehouseDetails(warehouseName, {
         fromDate: fromDate || undefined,
@@ -61,7 +63,7 @@ const WarehouseAnalyticsPage = () => {
       });
       setWarehouseDetails(data);
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to load warehouse details');
+      setDetailsError(err.response?.data?.message || 'Failed to load warehouse details');
     } finally {
       setDetailsLoading(false);
     }
@@ -313,10 +315,21 @@ const WarehouseAnalyticsPage = () => {
 
       <Modal
         isOpen={Boolean(selectedWarehouse)}
-        onClose={() => setSelectedWarehouse(null)}
+        onClose={() => {
+          setSelectedWarehouse(null);
+          setWarehouseDetails(null);
+          setDetailsError(null);
+        }}
         title={`Warehouse Details: ${selectedWarehouse || ''}`}
         footer={
-          <Button variant="secondary" onClick={() => setSelectedWarehouse(null)}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setSelectedWarehouse(null);
+              setWarehouseDetails(null);
+              setDetailsError(null);
+            }}
+          >
             Close
           </Button>
         }
@@ -325,6 +338,10 @@ const WarehouseAnalyticsPage = () => {
           <div className="space-y-4 p-4">
             <div className="h-20 animate-pulse rounded-xl bg-slate-100" />
             <div className="h-40 animate-pulse rounded-xl bg-slate-100" />
+          </div>
+        ) : detailsError ? (
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {detailsError}
           </div>
         ) : warehouseDetails ? (
           <div className="space-y-6">
