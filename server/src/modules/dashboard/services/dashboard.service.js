@@ -190,11 +190,6 @@ async function getMonthlyShipmentTrends(fromDate, toDate) {
   }));
 }
 
-<<<<<<< HEAD
-async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8) {
-  const { filter } = buildTrendWindow(fromDate, toDate, 'createdAt');
-  const effectiveFilter = { ...filter, isArchived: { $ne: true } };
-=======
 async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8, route, status) {
   const { filter } = buildTrendWindow(fromDate, toDate, 'createdAt');
   const effectiveFilter = { ...filter, isArchived: { $ne: true } };
@@ -211,7 +206,6 @@ async function getDeliveryPerformanceByRoute(fromDate, toDate, limit = 8, route,
     }
   }
 
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   const pipeline = [
     { $match: effectiveFilter },
     {
@@ -465,8 +459,4 @@ module.exports = {
   getDeliveryPerformanceByRoute,
   getWarehouseShipmentCounts,
   getDelayTrends,
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0

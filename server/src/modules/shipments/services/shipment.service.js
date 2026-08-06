@@ -13,12 +13,6 @@ const SHIPMENT_STATUS_FLOW = Object.freeze({
   [SHIPMENT_STATUSES.DELIVERED]: [],
 });
 
-<<<<<<< HEAD
-const SHIPMENT_POPULATE = true;
-=======
-
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
-
 function createServiceError(statusCode, message, details) {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -219,33 +213,21 @@ async function createShipment(input, actorId) {
   }
 }
 
-<<<<<<< HEAD
-async function getShipmentByBusinessKey(shipmentId) {
-  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: SHIPMENT_POPULATE });
-=======
 async function getShipmentByBusinessKey(shipmentId, { expand = [] } = {}) {
   const expandUsers = expand.includes('user');
   const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: expandUsers });
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
   if (!shipment) {
     throw createServiceError(404, 'Shipment not found');
   }
 
   return {
-<<<<<<< HEAD
-    shipment: normalizeShipment(shipment, { expandUsers: true }),
-=======
     shipment: normalizeShipment(shipment, { expandUsers }),
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   };
 }
 
 async function listShipments(input) {
-<<<<<<< HEAD
-=======
   const expandUsers = input.expand?.includes('user');
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   const filter = buildShipmentFilter(input);
   const sort = buildSortObject(input.sortBy, input.sortOrder);
   const skip = (input.page - 1) * input.limit;
@@ -253,11 +235,7 @@ async function listShipments(input) {
   const [totalItems, shipments] = await Promise.all([
     ShipmentRepository.countShipments(filter),
     ShipmentRepository.listShipments(filter, {
-<<<<<<< HEAD
-      populate: SHIPMENT_POPULATE,
-=======
       populate: expandUsers,
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
       sort,
       skip,
       limit: input.limit,
@@ -265,11 +243,7 @@ async function listShipments(input) {
   ]);
 
   return {
-<<<<<<< HEAD
-    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers: true })),
-=======
     shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers })),
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
     meta: {
       page: input.page,
       limit: input.limit,
@@ -313,7 +287,7 @@ async function updateShipment(shipmentId, input, actorId) {
     throw error;
   }
 
-  const updatedShipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: SHIPMENT_POPULATE });
+  const updatedShipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: true });
 
   // Log shipment updated activity
   await logActivity(ACTIVITY_TYPES.SHIPMENT_UPDATED, actorId, {
@@ -447,7 +421,7 @@ async function listArchivedShipments(input) {
   const [totalItems, shipments] = await Promise.all([
     ShipmentRepository.countShipments(archivedFilter, { includeArchived: true }),
     ShipmentRepository.listShipments(archivedFilter, {
-      populate: SHIPMENT_POPULATE,
+      populate: true,
       populateArchivedBy: true,
       sort,
       skip,
@@ -469,7 +443,7 @@ async function listArchivedShipments(input) {
 
 async function getArchivedShipmentByBusinessKey(shipmentId) {
   const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, {
-    populate: SHIPMENT_POPULATE,
+    populate: true,
     populateArchivedBy: true,
     includeArchived: true,
   });
@@ -701,7 +675,7 @@ async function bulkDeleteShipments(input, actorId) {
   );
 
   await recordBulkShipmentActivity(ACTIVITY_TYPES.SHIPMENT_DELETED, actorId, shipments, () => ({
-    bulkAction: 'soft-delete',
+    bulkAction: 'delete',
   }));
 
   return {
@@ -715,32 +689,16 @@ async function bulkDeleteShipments(input, actorId) {
 async function bulkAssignWarehouse(input, actorId) {
   const shipments = await getShipmentsForBulkValidation(input.shipmentIds);
   const validationErrors = [];
-  const requestedWarehouse = input.assignedWarehouse.trim().toLowerCase();
 
   shipments.forEach((shipment) => {
     if (shipment.isDeleted) {
-      validationErrors.push(`Shipment ${shipment.shipmentId} is deleted and cannot be reassigned`);
-      return;
-    }
-
-    if (shipment.isArchived) {
-      validationErrors.push(`Shipment ${shipment.shipmentId} is archived and cannot be reassigned`);
-      return;
-    }
-
-    if (shipment.currentStatus === SHIPMENT_STATUSES.DELIVERED) {
-      validationErrors.push(`Shipment ${shipment.shipmentId} has been delivered and cannot be reassigned`);
-      return;
-    }
-
-    if (String(shipment.assignedWarehouse || '').trim().toLowerCase() === requestedWarehouse) {
-      validationErrors.push(`Shipment ${shipment.shipmentId} is already assigned to ${input.assignedWarehouse}`);
+      validationErrors.push(`Shipment ${shipment.shipmentId} is deleted and cannot be assigned a warehouse`);
+    } else if (shipment.isArchived) {
+      validationErrors.push(`Shipment ${shipment.shipmentId} is archived and cannot be assigned a warehouse`);
     }
   });
 
   throwIfBulkValidationFails(validationErrors);
-
-  const updatedAt = new Date();
 
   await ShipmentRepository.bulkWriteShipments(
     shipments.map((shipment) => ({
@@ -748,9 +706,9 @@ async function bulkAssignWarehouse(input, actorId) {
         filter: { _id: shipment._id },
         update: {
           $set: {
-            assignedWarehouse: input.assignedWarehouse,
+            assignedWarehouse: input.warehouseId,
             updatedBy: actorId,
-            updatedAt,
+            updatedAt: new Date(),
           },
         },
       },
@@ -759,14 +717,14 @@ async function bulkAssignWarehouse(input, actorId) {
 
   await recordBulkShipmentActivity(ACTIVITY_TYPES.SHIPMENT_UPDATED, actorId, shipments, () => ({
     updatedFields: ['assignedWarehouse'],
-    assignedWarehouse: input.assignedWarehouse,
-    bulkAction: 'warehouse-assignment',
+    assignedWarehouse: input.warehouseId,
+    bulkAction: 'assign-warehouse',
   }));
 
   return {
     processedCount: shipments.length,
     shipmentIds: shipments.map((shipment) => shipment.shipmentId),
-    assignedWarehouse: input.assignedWarehouse,
+    warehouseId: input.warehouseId,
   };
 }
 
@@ -785,10 +743,4 @@ module.exports = {
   listArchivedShipments,
   getArchivedShipmentByBusinessKey,
   getShipmentTimeline,
-  normalizeShipment,
-  validateStatusTransition,
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0

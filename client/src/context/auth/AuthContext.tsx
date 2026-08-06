@@ -4,7 +4,7 @@ import { authApi, type User } from '../../services/api/auth.service';
 type AuthContextType = {
   isAuthenticated: boolean;
   user: User | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<User>;
   logout: () => void;
   updateUser: (user: User | null) => void;
   refreshUser: () => Promise<void>;
@@ -22,7 +22,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [error, setError] = useState<string | null>(null);
 
   const applyTheme = (theme: 'light' | 'dark' | undefined) => {
-    const isDark = theme === 'dark';
+    const selectedTheme = theme || (localStorage.getItem('ldad-theme') as 'light' | 'dark') || 'light';
+    const isDark = selectedTheme === 'dark';
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
   };
@@ -32,6 +33,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!token) {
       setUser(null);
       setIsAuthenticated(false);
+      const localTheme = localStorage.getItem('ldad-theme') as 'light' | 'dark' | null;
+      applyTheme(localTheme || 'light');
       return;
     }
 
@@ -39,11 +42,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userData = await authApi.getMe();
       setUser(userData);
       setIsAuthenticated(true);
+      if (userData.theme) {
+        localStorage.setItem('ldad-theme', userData.theme);
+      }
       applyTheme(userData.theme);
     } catch (err) {
       localStorage.removeItem('authToken');
       setUser(null);
       setIsAuthenticated(false);
+      const localTheme = localStorage.getItem('ldad-theme') as 'light' | 'dark' | null;
+      applyTheme(localTheme || 'light');
     }
   };
 
@@ -51,6 +59,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const initAuth = async () => {
       setLoading(true);
+      const initialTheme = (localStorage.getItem('ldad-theme') as 'light' | 'dark') || 'light';
+      applyTheme(initialTheme);
       await refreshUser();
       setLoading(false);
     };
@@ -58,7 +68,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    applyTheme(user?.theme);
+    if (user?.theme) {
+      localStorage.setItem('ldad-theme', user.theme);
+      applyTheme(user.theme);
+    } else {
+      const localTheme = localStorage.getItem('ldad-theme') as 'light' | 'dark' | null;
+      applyTheme(localTheme || 'light');
+    }
   }, [user?.theme]);
 
   const login = async (email: string, password: string) => {
@@ -67,8 +83,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       const { token, user: userData } = await authApi.login(email, password);
       localStorage.setItem('authToken', token);
+      if (userData.theme) {
+        localStorage.setItem('ldad-theme', userData.theme);
+      }
       setUser(userData);
       setIsAuthenticated(true);
+      return userData;
     } catch (err: any) {
       const errorMessage = err.response?.data?.message || 'Login failed. Please check your credentials.';
       setError(errorMessage);
@@ -82,12 +102,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem('authToken');
     setUser(null);
     setIsAuthenticated(false);
-    applyTheme('light');
+    const localTheme = localStorage.getItem('ldad-theme') as 'light' | 'dark' | null;
+    applyTheme(localTheme || 'light');
   };
 
   const updateUser = (nextUser: User | null) => {
     setUser(nextUser);
-    if (nextUser) {
+    if (nextUser?.theme) {
+      localStorage.setItem('ldad-theme', nextUser.theme);
       applyTheme(nextUser.theme);
     }
   };

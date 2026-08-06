@@ -19,22 +19,22 @@ async function seedDatabase() {
 
     const defaultUsers = [
       {
-        fullName: 'Manager User',
-        email: 'manager@ldad.com',
+        fullName: 'Operations Manager (Demo)',
+        email: 'manager@ldad.demo',
         password: 'Secret123!',
         role: 'Manager',
       },
       {
-        fullName: 'Coordinator User',
-        email: 'coordinator@ldad.com',
-        password: 'Secret123!',
-        role: 'Coordinator',
-      },
-      {
-        fullName: 'Analyst User',
-        email: 'analyst@ldad.com',
+        fullName: 'Logistics Analyst (Demo)',
+        email: 'analyst@ldad.demo',
         password: 'Secret123!',
         role: 'Analyst',
+      },
+      {
+        fullName: 'Delivery Coordinator (Demo)',
+        email: 'coordinator@ldad.demo',
+        password: 'Secret123!',
+        role: 'Coordinator',
       },
     ];
 
