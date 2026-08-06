@@ -135,6 +135,10 @@ export const dashboardApi = {
     return response.data.data;
   },
 
+<<<<<<< HEAD
+  getDeliveryPerformanceByRoute: async (fromDate?: string, toDate?: string, routeLimit = 8) => {
+    const params = buildAnalyticsParams(fromDate, toDate, routeLimit);
+=======
     getDeliveryPerformanceByRoute: async (fromDate?: string, toDate?: string, routeLimit = 8, route?: string, status?: string) => {
     const params = buildAnalyticsParams(fromDate, toDate, routeLimit);
     if (route) {
@@ -143,6 +147,7 @@ export const dashboardApi = {
     if (status) {
       params.append('status', status);
     }
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
     const response = await httpClient.get<{ success: boolean; data: RoutePerformanceItem[] }>(
       `/dashboard/analytics/route-performance${params.toString() ? `?${params.toString()}` : ''}`
@@ -167,4 +172,8 @@ export const dashboardApi = {
     );
     return response.data.data;
   },
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0

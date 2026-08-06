@@ -15,6 +15,9 @@ async function getWarehouseAnalytics(options = {}) {
   if (fromDate || toDate) {
     dateFilter.dispatchDate = {};
     if (fromDate) dateFilter.dispatchDate.$gte = new Date(fromDate);
+<<<<<<< HEAD
+    if (toDate) dateFilter.dispatchDate.$lte = new Date(toDate);
+=======
     if (toDate) {
       const endDate = new Date(toDate);
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(toDate).trim())) {
@@ -22,6 +25,7 @@ async function getWarehouseAnalytics(options = {}) {
       }
       dateFilter.dispatchDate.$lte = endDate;
     }
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   }
 
   // One aggregation replaces five database queries per warehouse and transfers only counters.
@@ -29,11 +33,18 @@ async function getWarehouseAnalytics(options = {}) {
     { $match: dateFilter },
     {
       $project: {
+<<<<<<< HEAD
+        locations: { $setUnion: [['$origin', '$destination', '$currentLocation'], []] },
+        origin: 1,
+        destination: 1,
+        currentLocation: 1,
+=======
         locations: { $setUnion: [['$origin', '$destination', '$currentLocation', '$assignedWarehouse'], []] },
         origin: 1,
         destination: 1,
         currentLocation: 1,
         assignedWarehouse: 1,
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
         currentStatus: 1,
       },
     },
@@ -47,12 +58,16 @@ async function getWarehouseAnalytics(options = {}) {
         delayedCount: {
           $sum: {
             $cond: [
+<<<<<<< HEAD
+              { $and: [{ $eq: ['$currentLocation', '$locations'] }, { $eq: ['$currentStatus', SHIPMENT_STATUSES.DELAYED] }] },
+=======
               {
                 $and: [
                   { $or: [{ $eq: ['$currentLocation', '$locations'] }, { $eq: ['$assignedWarehouse', '$locations'] }] },
                   { $eq: ['$currentStatus', SHIPMENT_STATUSES.DELAYED] }
                 ]
               },
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
               1,
               0,
             ],
@@ -61,17 +76,25 @@ async function getWarehouseAnalytics(options = {}) {
         atWarehouseCount: {
           $sum: {
             $cond: [
+<<<<<<< HEAD
+              { $and: [{ $eq: ['$currentLocation', '$locations'] }, { $eq: ['$currentStatus', SHIPMENT_STATUSES.AT_WAREHOUSE] }] },
+=======
               {
                 $and: [
                   { $or: [{ $eq: ['$currentLocation', '$locations'] }, { $eq: ['$assignedWarehouse', '$locations'] }] },
                   { $eq: ['$currentStatus', SHIPMENT_STATUSES.AT_WAREHOUSE] }
                 ]
               },
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
               1,
               0,
             ],
           },
         },
+<<<<<<< HEAD
+        // A shipment is counted once even when the same warehouse appears in multiple fields.
+=======
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
         shipmentIds: { $addToSet: '$_id' },
       },
     },
@@ -115,6 +138,20 @@ async function getWarehouseDetails(warehouseName, options = {}) {
   if (fromDate || toDate) {
     dateFilter.dispatchDate = {};
     if (fromDate) dateFilter.dispatchDate.$gte = new Date(fromDate);
+<<<<<<< HEAD
+    if (toDate) dateFilter.dispatchDate.$lte = new Date(toDate);
+  }
+  
+  // Get shipments for this warehouse
+  const shipments = await Shipment.find({
+    ...dateFilter,
+    $or: [
+      { origin: warehouseName },
+      { destination: warehouseName },
+      { currentLocation: warehouseName }
+    ]
+  }).populate('createdBy', 'fullName').populate('updatedBy', 'fullName').lean();
+=======
     if (toDate) {
       const endDate = new Date(toDate);
       if (/^\d{4}-\d{2}-\d{2}$/.test(String(toDate).trim())) {
@@ -143,15 +180,23 @@ async function getWarehouseDetails(warehouseName, options = {}) {
       ]
     }).populate('shipment', 'shipmentId currentStatus').sort({ transferTimestamp: -1 }).lean()
   ]);
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   
   // Categorize shipments
   const incoming = shipments.filter(s => s.destination === warehouseName);
   const outgoing = shipments.filter(s => s.origin === warehouseName);
   const currentlyAtWarehouse = shipments.filter(s => 
+<<<<<<< HEAD
+    s.currentLocation === warehouseName && s.currentStatus === SHIPMENT_STATUSES.AT_WAREHOUSE
+  );
+  const delayed = shipments.filter(s => 
+    s.currentLocation === warehouseName && s.currentStatus === SHIPMENT_STATUSES.DELAYED
+=======
     (s.currentLocation === warehouseName || s.assignedWarehouse === warehouseName) && s.currentStatus === SHIPMENT_STATUSES.AT_WAREHOUSE
   );
   const delayed = shipments.filter(s => 
     (s.currentLocation === warehouseName || s.assignedWarehouse === warehouseName) && s.currentStatus === SHIPMENT_STATUSES.DELAYED
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   );
   
   return {
@@ -161,7 +206,10 @@ async function getWarehouseDetails(warehouseName, options = {}) {
       outgoingCount: outgoing.length,
       atWarehouseCount: currentlyAtWarehouse.length,
       delayedCount: delayed.length,
+<<<<<<< HEAD
+=======
       transferCount: transfers.length,
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
       totalShipments: shipments.length
     },
     shipments: {
@@ -169,8 +217,12 @@ async function getWarehouseDetails(warehouseName, options = {}) {
       outgoing,
       currentlyAtWarehouse,
       delayed
+<<<<<<< HEAD
+    }
+=======
     },
     transfers
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   };
 }
 

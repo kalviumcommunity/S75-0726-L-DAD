@@ -10,9 +10,13 @@ import DateFilter from '../../../components/common/DateFilter';
 import SortSelect from '../../../components/common/SortSelect';
 import Button from '../../../components/common/Button';
 import EmptyState from '../../../components/common/EmptyState';
+<<<<<<< HEAD
+import { shipmentsApi, type Shipment } from '../../../services/api/shipments.service';
+=======
 import { useAuth } from '../../../context/auth/AuthContext';
 import { shipmentsApi, type Shipment } from '../../../services/api/shipments.service';
 import { ROLE_LABELS, canArchiveShipmentRecords, canManageShipmentRecords } from '../../../utils/permissions';
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
 type FeedbackState = {
   type: 'success' | 'error';
@@ -28,7 +32,10 @@ const statusToneMap: Record<Shipment['currentStatus'], string> = {
 };
 
 const ShipmentsPage = () => {
+<<<<<<< HEAD
+=======
   const { user } = useAuth();
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   const [loading, setLoading] = useState(true);
   const [shipments, setShipments] = useState<Shipment[]>([]);
   const [meta, setMeta] = useState<{ page: number; limit: number; totalItems: number; totalPages: number } | null>(null);
@@ -49,9 +56,12 @@ const ShipmentsPage = () => {
   const [bulkStatus, setBulkStatus] = useState<Shipment['currentStatus']>('In Transit');
   const [bulkDeliveredAt, setBulkDeliveredAt] = useState('');
   const [bulkWarehouse, setBulkWarehouse] = useState('');
+<<<<<<< HEAD
+=======
   const canManageShipments = canManageShipmentRecords(user?.role);
   const canArchiveShipments = canArchiveShipmentRecords(user?.role);
   const showBulkActions = canManageShipments || canArchiveShipments;
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
   const statusOptions = useMemo(() => [
     { label: 'All Statuses', value: '' },
@@ -335,6 +345,90 @@ const ShipmentsPage = () => {
         title="All Shipments"
         subtitle={`Showing ${shipments.length} of ${meta?.totalItems || 0} shipments`}
       >
+<<<<<<< HEAD
+        <div className="mb-6 space-y-4 rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-slate-900">Bulk actions</p>
+              <p className="text-sm text-slate-600">
+                {selectedShipmentIds.length} shipment{selectedShipmentIds.length === 1 ? '' : 's'} selected
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="ghost" size="sm" onClick={clearSelection} disabled={selectedShipmentIds.length === 0 || processingAction !== null}>
+                Clear selection
+              </Button>
+              <Button variant="secondary" size="sm" onClick={fetchShipments} disabled={processingAction !== null}>
+                Refresh
+              </Button>
+            </div>
+          </div>
+
+          {feedback && (
+            <div className={`rounded-2xl border px-4 py-3 text-sm ${
+              feedback.type === 'success'
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-red-200 bg-red-50 text-red-700'
+            }`}>
+              {feedback.message}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1.4fr_auto_auto]">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Update status</p>
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <select
+                  value={bulkStatus}
+                  onChange={(event) => setBulkStatus(event.target.value as Shipment['currentStatus'])}
+                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400"
+                >
+                  {statusOptions.filter((option) => option.value).map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="date"
+                  value={bulkDeliveredAt}
+                  onChange={(event) => setBulkDeliveredAt(event.target.value)}
+                  disabled={bulkStatus !== 'Delivered'}
+                  className="rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400 disabled:bg-slate-100"
+                />
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                className="mt-3 w-full"
+                loading={processingAction === 'status'}
+                disabled={processingAction !== null}
+                onClick={handleBulkStatusUpdate}
+              >
+                Apply status
+              </Button>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Assign warehouse</p>
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                <input
+                  type="text"
+                  value={bulkWarehouse}
+                  onChange={(event) => setBulkWarehouse(event.target.value)}
+                  placeholder="Warehouse name"
+                  className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-400"
+                />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="sm:min-w-[148px]"
+                  loading={processingAction === 'warehouse'}
+                  disabled={processingAction !== null}
+                  onClick={handleBulkAssignWarehouse}
+                >
+                  Assign
+=======
         {showBulkActions ? (
           <div className="mb-6 space-y-4 rounded-[24px] border border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
@@ -350,10 +444,36 @@ const ShipmentsPage = () => {
                 </Button>
                 <Button variant="secondary" size="sm" onClick={fetchShipments} disabled={processingAction !== null}>
                   Refresh
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
                 </Button>
               </div>
             </div>
 
+<<<<<<< HEAD
+            <Button
+              variant="secondary"
+              size="md"
+              className="w-full xl:w-auto"
+              loading={processingAction === 'archive'}
+              disabled={processingAction !== null}
+              onClick={handleBulkArchive}
+            >
+              Archive selected
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="md"
+              className="w-full border border-red-200 text-red-600 hover:bg-red-50 xl:w-auto"
+              loading={processingAction === 'delete'}
+              disabled={processingAction !== null}
+              onClick={handleBulkDelete}
+            >
+              Soft delete
+            </Button>
+          </div>
+        </div>
+=======
             {feedback && (
               <div className={`rounded-2xl border px-4 py-3 text-sm ${
                 feedback.type === 'success'
@@ -458,6 +578,7 @@ const ShipmentsPage = () => {
             {ROLE_LABELS[user?.role || ''] || 'Your role'} has read-only access to shipment records. Timeline and filter tools remain available, while update and archive actions are restricted.
           </div>
         )}
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
         {shipments.length === 0 ? (
           <EmptyState
@@ -473,7 +594,11 @@ const ShipmentsPage = () => {
           <>
             <Table
               columns={[
+<<<<<<< HEAD
+                {
+=======
                 ...(showBulkActions ? [{
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
                   key: 'select',
                   header: (
                     <input
@@ -484,7 +609,11 @@ const ShipmentsPage = () => {
                       className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-400"
                     />
                   ),
+<<<<<<< HEAD
+                  render: (row) => (
+=======
                   render: (row: Shipment) => (
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
                     <input
                       type="checkbox"
                       checked={selectedShipmentIds.includes(row.shipmentId)}
@@ -493,7 +622,11 @@ const ShipmentsPage = () => {
                       className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-400"
                     />
                   ),
+<<<<<<< HEAD
+                },
+=======
                 }] : []),
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
                 {
                   key: 'shipmentId',
                   header: 'Shipment ID',

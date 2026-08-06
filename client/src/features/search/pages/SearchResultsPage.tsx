@@ -4,9 +4,13 @@ import PageHeader from '../../../components/common/PageHeader';
 import Card from '../../../components/common/Card';
 import EmptyState from '../../../components/common/EmptyState';
 import Button from '../../../components/common/Button';
+<<<<<<< HEAD
+import { searchApi, type SearchResultItem } from '../../../services/api/search.service';
+=======
 import { useAuth } from '../../../context/auth/AuthContext';
 import { searchApi, type SearchResultItem } from '../../../services/api/search.service';
 import { APP_ROUTE_CONFIG, canAccessPath } from '../../../utils/permissions';
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
 const sectionMeta = {
   shipments: { title: 'Shipments', emptyMessage: 'No shipments matched this search.' },
@@ -17,7 +21,10 @@ const sectionMeta = {
 function SearchResultsPage() {
   const location = useLocation();
   const navigate = useNavigate();
+<<<<<<< HEAD
+=======
   const { user } = useAuth();
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   const [results, setResults] = useState<{ shipments: SearchResultItem[]; transfers: SearchResultItem[]; delayReports: SearchResultItem[] }>({
     shipments: [],
     transfers: [],
@@ -59,6 +66,19 @@ function SearchResultsPage() {
   }));
 
   const handleResultClick = (item: SearchResultItem) => {
+<<<<<<< HEAD
+    if (item.type === 'Shipment') {
+      navigate(`/shipments/${item.value.shipmentId || item.id}/timeline`);
+      return;
+    }
+
+    if (item.type === 'Warehouse Transfer') {
+      navigate('/warehouse-transfers');
+      return;
+    }
+
+    navigate('/delay-reports');
+=======
     let destinationPath: string = APP_ROUTE_CONFIG.delayReports.path;
 
     if (item.type === 'Shipment') {
@@ -72,6 +92,7 @@ function SearchResultsPage() {
       : canAccessPath(user?.role, destinationPath);
 
     navigate(isRouteAllowed ? destinationPath : '/access-denied');
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   };
 
   return (
@@ -119,7 +140,11 @@ function SearchResultsPage() {
           ))}
 
           <div className="flex justify-end">
+<<<<<<< HEAD
+            <Button variant="secondary" size="md" onClick={() => navigate('/dashboard')}>
+=======
             <Button variant="secondary" size="md" onClick={() => navigate(APP_ROUTE_CONFIG.dashboard.path)}>
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
               Back to Dashboard
             </Button>
           </div>

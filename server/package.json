@@ -8,8 +8,12 @@
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "test": "node --test",
+<<<<<<< HEAD
+    "seed": "node seed.js"
+=======
     "seed": "node seed.js",
     "clean": "rm -rf logs"
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
@@ -22,4 +26,8 @@
   "devDependencies": {
     "nodemon": "^3.1.4"
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
