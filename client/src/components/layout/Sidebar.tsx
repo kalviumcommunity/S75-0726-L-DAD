@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from '../../context/auth/AuthContext';
-import { USER_ROLES } from '../../utils/permissions';
+import { canAccessRoute, USER_ROLES } from '../../utils/permissions';
 
 type SidebarProps = {
   isOpen?: boolean;
@@ -11,29 +11,20 @@ type SidebarProps = {
 
 const navItems = [
   { label: 'Dashboard', path: '/dashboard' },
-  { label: 'Shipments', path: '/shipments' },
-  { label: 'Warehouse Transfers', path: '/warehouse-transfers' },
-  { label: 'Warehouse Analytics', path: '/warehouse-analytics' },
-  { label: 'Delay Reports', path: '/delay-reports' },
-  { label: 'Reports', path: '/reports' },
-  { label: 'Audit Logs', path: '/audit-logs' },
-  { label: 'User Management', path: '/users' },
+  { label: 'Shipments', path: '/shipments', allowedRoles: [USER_ROLES.MANAGER, USER_ROLES.COORDINATOR] },
+  { label: 'Warehouse Transfers', path: '/warehouse-transfers', allowedRoles: [USER_ROLES.MANAGER, USER_ROLES.COORDINATOR] },
+  { label: 'Warehouse Analytics', path: '/warehouse-analytics', allowedRoles: [USER_ROLES.MANAGER, USER_ROLES.ANALYST] },
+  { label: 'Delay Reports', path: '/delay-reports', allowedRoles: [USER_ROLES.MANAGER, USER_ROLES.COORDINATOR] },
+  { label: 'Reports', path: '/reports', allowedRoles: [USER_ROLES.MANAGER, USER_ROLES.ANALYST] },
+  { label: 'Audit Logs', path: '/audit-logs', allowedRoles: [USER_ROLES.MANAGER] },
+  { label: 'User Management', path: '/users', allowedRoles: [USER_ROLES.MANAGER] },
   { label: 'Settings', path: '/profile' }
 ];
 
 const Sidebar = ({ isOpen = false, onClose, trigger }: SidebarProps) => {
   const { user } = useAuth();
   const role = user?.role;
-  const visibleNavItems = navItems.filter((item) => {
-    if (item.path === '/audit-logs') return role === USER_ROLES.MANAGER;
-    if (item.path === '/users') return role === USER_ROLES.MANAGER;
-    if (item.path === '/reports') return role === USER_ROLES.MANAGER || role === USER_ROLES.ANALYST;
-    if (item.path === '/warehouse-analytics') return role === USER_ROLES.MANAGER || role === USER_ROLES.ANALYST;
-    if (item.path === '/shipments' || item.path === '/warehouse-transfers' || item.path === '/delay-reports') {
-      return role === USER_ROLES.MANAGER || role === USER_ROLES.COORDINATOR;
-    }
-    return true;
-  });
+  const visibleNavItems = navItems.filter((item) => !item.allowedRoles || canAccessRoute(role, item.allowedRoles));
 
   return (
     <>
