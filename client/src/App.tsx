@@ -4,7 +4,11 @@ import Layout from './components/layout/Layout';
 import { AuthProvider } from './context/auth/AuthContext';
 import AccessDeniedPage from './features/not-found/pages/AccessDeniedPage';
 import ProtectedRoute from './routing/protected-routes/ProtectedRoute';
+<<<<<<< HEAD
 import { USER_ROLES } from './utils/permissions';
+=======
+import { APP_ROUTE_CONFIG } from './utils/permissions';
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
 // Load feature pages on demand so dashboard charting code is not part of the login bundle.
 const LoginPage = lazy(() => import('./features/auth/pages/LoginPage'));
@@ -29,6 +33,7 @@ function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<Layout />}>
+<<<<<<< HEAD
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER, USER_ROLES.COORDINATOR]} />}>
@@ -54,6 +59,33 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute allowedRoles={[USER_ROLES.MANAGER]} />}>
               <Route path="/users" element={<UserManagementPage />} />
+=======
+            <Route path="/" element={<Navigate to={APP_ROUTE_CONFIG.dashboard.path} replace />} />
+            <Route path={APP_ROUTE_CONFIG.dashboard.path} element={<DashboardPage />} />
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.shipments.allowedRoles} />}>
+              <Route path="/shipments" element={<ShipmentsPage />} />
+              <Route path="/shipments/:id/timeline" element={<ShipmentTimelinePage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.warehouseTransfers.allowedRoles} />}>
+              <Route path={APP_ROUTE_CONFIG.warehouseTransfers.path} element={<WarehouseTransfersPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.warehouseAnalytics.allowedRoles} />}>
+              <Route path={APP_ROUTE_CONFIG.warehouseAnalytics.path} element={<WarehouseAnalyticsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.delayReports.allowedRoles} />}>
+              <Route path={APP_ROUTE_CONFIG.delayReports.path} element={<DelayReportsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.reports.allowedRoles} />}>
+              <Route path={APP_ROUTE_CONFIG.reports.path} element={<ReportsPage />} />
+            </Route>
+            <Route path="/search" element={<SearchResultsPage />} />
+            <Route path={APP_ROUTE_CONFIG.profile.path} element={<ProfilePage />} />
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.auditLogs.allowedRoles} />}>
+              <Route path={APP_ROUTE_CONFIG.auditLogs.path} element={<AuditLogsPage />} />
+            </Route>
+            <Route element={<ProtectedRoute allowedRoles={APP_ROUTE_CONFIG.users.allowedRoles} />}>
+              <Route path={APP_ROUTE_CONFIG.users.path} element={<UserManagementPage />} />
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
             </Route>
           </Route>
         </Route>

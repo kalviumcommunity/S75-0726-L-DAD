@@ -13,7 +13,11 @@ const SHIPMENT_STATUS_FLOW = Object.freeze({
   [SHIPMENT_STATUSES.DELIVERED]: [],
 });
 
+<<<<<<< HEAD
 const SHIPMENT_POPULATE = true;
+=======
+
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
 function createServiceError(statusCode, message, details) {
   const error = new Error(message);
@@ -215,19 +219,33 @@ async function createShipment(input, actorId) {
   }
 }
 
+<<<<<<< HEAD
 async function getShipmentByBusinessKey(shipmentId) {
   const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: SHIPMENT_POPULATE });
+=======
+async function getShipmentByBusinessKey(shipmentId, { expand = [] } = {}) {
+  const expandUsers = expand.includes('user');
+  const shipment = await ShipmentRepository.findShipmentByBusinessKey(shipmentId, { populate: expandUsers });
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
   if (!shipment) {
     throw createServiceError(404, 'Shipment not found');
   }
 
   return {
+<<<<<<< HEAD
     shipment: normalizeShipment(shipment, { expandUsers: true }),
+=======
+    shipment: normalizeShipment(shipment, { expandUsers }),
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   };
 }
 
 async function listShipments(input) {
+<<<<<<< HEAD
+=======
+  const expandUsers = input.expand?.includes('user');
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   const filter = buildShipmentFilter(input);
   const sort = buildSortObject(input.sortBy, input.sortOrder);
   const skip = (input.page - 1) * input.limit;
@@ -235,7 +253,11 @@ async function listShipments(input) {
   const [totalItems, shipments] = await Promise.all([
     ShipmentRepository.countShipments(filter),
     ShipmentRepository.listShipments(filter, {
+<<<<<<< HEAD
       populate: SHIPMENT_POPULATE,
+=======
+      populate: expandUsers,
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
       sort,
       skip,
       limit: input.limit,
@@ -243,7 +265,11 @@ async function listShipments(input) {
   ]);
 
   return {
+<<<<<<< HEAD
     shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers: true })),
+=======
+    shipments: shipments.map((shipment) => normalizeShipment(shipment, { expandUsers })),
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
     meta: {
       page: input.page,
       limit: input.limit,
@@ -761,4 +787,8 @@ module.exports = {
   getShipmentTimeline,
   normalizeShipment,
   validateStatusTransition,
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0

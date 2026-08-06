@@ -71,6 +71,11 @@ async function deliveryPerformanceByRoute(req, res) {
       req.query.fromDate,
       req.query.toDate,
       req.query.routeLimit ? Number(req.query.routeLimit) : undefined,
+<<<<<<< HEAD
+=======
+      req.query.route,
+      req.query.status,
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
     );
     return res.status(200).json({ success: true, message: 'Route delivery performance fetched', data });
   } catch (error) {
@@ -161,4 +166,8 @@ module.exports = {
   delayBreakdown,
   averageDeliveryTime,
   recent,
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0

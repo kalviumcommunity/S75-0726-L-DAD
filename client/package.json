@@ -13,8 +13,12 @@
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.18.0",
+<<<<<<< HEAD
     "recharts": "^3.9.2",
     "s75-0726-l-dad": "file:.."
+=======
+    "recharts": "^3.9.2"
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
   },
   "devDependencies": {
     "@types/react": "^18.3.5",

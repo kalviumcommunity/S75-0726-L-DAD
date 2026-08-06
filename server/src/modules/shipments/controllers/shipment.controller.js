@@ -92,7 +92,12 @@ async function getById(req, res) {
       return sendValidationError(res, ['shipmentId must be uppercase and contain only letters, numbers, and hyphens']);
     }
 
+<<<<<<< HEAD
     const result = await getShipmentByBusinessKey(shipmentId);
+=======
+    const expand = req.query.expand ? req.query.expand.split(',') : [];
+    const result = await getShipmentByBusinessKey(shipmentId, { expand });
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
     return res.status(200).json({
       success: true,
       message: 'Shipment fetched successfully',
@@ -327,4 +332,8 @@ module.exports = {
   getAllArchived,
   getArchivedById,
   getTimeline,
+<<<<<<< HEAD
 };
+=======
+};
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0

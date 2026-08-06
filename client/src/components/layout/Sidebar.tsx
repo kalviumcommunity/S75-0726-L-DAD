@@ -1,7 +1,11 @@
 import { NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { useAuth } from '../../context/auth/AuthContext';
+<<<<<<< HEAD
 import { canAccessRoute, USER_ROLES } from '../../utils/permissions';
+=======
+import { SIDEBAR_NAV_ITEMS, canAccessRoute } from '../../utils/permissions';
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
 type SidebarProps = {
   isOpen?: boolean;
@@ -9,6 +13,7 @@ type SidebarProps = {
   trigger?: ReactNode;
 };
 
+<<<<<<< HEAD
 const navItems = [
   { label: 'Dashboard', path: '/dashboard' },
   { label: 'Shipments', path: '/shipments', allowedRoles: [USER_ROLES.MANAGER, USER_ROLES.COORDINATOR] },
@@ -25,6 +30,11 @@ const Sidebar = ({ isOpen = false, onClose, trigger }: SidebarProps) => {
   const { user } = useAuth();
   const role = user?.role;
   const visibleNavItems = navItems.filter((item) => !item.allowedRoles || canAccessRoute(role, item.allowedRoles));
+=======
+const Sidebar = ({ isOpen = false, onClose, trigger }: SidebarProps) => {
+  const { user } = useAuth();
+  const visibleNavItems = SIDEBAR_NAV_ITEMS.filter((item) => canAccessRoute(user?.role, item.allowedRoles));
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
   return (
     <>

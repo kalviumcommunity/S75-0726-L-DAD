@@ -33,6 +33,10 @@ export interface WarehouseDetails {
     outgoingCount: number;
     atWarehouseCount: number;
     delayedCount: number;
+<<<<<<< HEAD
+=======
+    transferCount?: number;
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
     totalShipments: number;
   };
   shipments: {
@@ -41,6 +45,10 @@ export interface WarehouseDetails {
     currentlyAtWarehouse: any[];
     delayed: any[];
   };
+<<<<<<< HEAD
+=======
+  transfers?: any[];
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 }
 
 export const warehouseAnalyticsApi = {

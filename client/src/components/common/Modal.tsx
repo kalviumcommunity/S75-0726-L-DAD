@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useEffect, type ReactNode } from 'react';
+=======
+import type { ReactNode } from 'react';
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
 
 type ModalProps = {
   isOpen: boolean;
@@ -9,6 +13,7 @@ type ModalProps = {
 };
 
 const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) => {
+<<<<<<< HEAD
   useEffect(() => {
     if (!isOpen) return;
 
@@ -45,6 +50,21 @@ const Modal = ({ isOpen, onClose, title, children, footer }: ModalProps) => {
           <div className="text-sm text-slate-700">{children}</div>
           {footer && <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">{footer}</div>}
         </div>
+=======
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-lg rounded-[28px] border border-slate-200 bg-white p-6 shadow-soft">
+        {title && (
+          <div className="mb-4">
+            <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
+          </div>
+        )}
+        <div className="text-sm text-slate-700">{children}</div>
+        {footer && <div className="mt-6 flex items-center justify-end gap-3">{footer}</div>}
+>>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
       </div>
     </div>
   );
