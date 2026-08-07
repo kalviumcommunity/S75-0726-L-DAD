@@ -8,6 +8,7 @@ import { APP_ROUTE_CONFIG, USER_ROLES } from './utils/permissions';
 import ErrorBoundary from './components/common/ErrorBoundary';
 
 const LoginPage              = lazy(() => import('./features/auth/pages/LoginPage'));
+const DemoPage               = lazy(() => import('./pages/Demo/Demo'));
 const LandingPage            = lazy(() => import('./pages/Landing/Landing'));
 const AuditLogsPage          = lazy(() => import('./features/audit-logs/pages/AuditLogsPage'));
 const DashboardPage          = lazy(() => import('./features/dashboard/pages/DashboardPage'));
@@ -37,6 +38,7 @@ function App() {
         <Suspense fallback={<Loader />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/demo" element={<DemoPage />} />
             <Route path="/" element={<LandingPage />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<Layout />}>

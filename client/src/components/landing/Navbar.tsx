@@ -46,22 +46,35 @@ const Navbar = ({ isAuthenticated, onViewDashboard }: NavbarProps) => {
 
         {/* Right CTA Actions (Desktop) */}
         <div className="hidden md:flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate('/login')}
-            className="text-slate-700 dark:text-slate-350 font-semibold"
-          >
-            Log In
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={onViewDashboard}
-            className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 font-semibold"
-          >
-            {isAuthenticated ? 'View Dashboard' : 'Get Started'}
-          </Button>
+          {isAuthenticated ? (
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={onViewDashboard}
+              className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 font-semibold"
+            >
+              Get Started
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate('/login')}
+                className="text-slate-700 dark:text-slate-350 font-semibold"
+              >
+                Log In
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => navigate('/login')}
+                className="bg-slate-900 text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 font-semibold"
+              >
+                Get Started
+              </Button>
+            </>
+          )}
         </div>
 
         {/* Mobile menu button */}
@@ -102,28 +115,44 @@ const Navbar = ({ isAuthenticated, onViewDashboard }: NavbarProps) => {
           </nav>
           <hr className="border-slate-100 dark:border-slate-800 my-3" />
           <div className="flex flex-col gap-2">
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                navigate('/login');
-              }}
-              className="w-full text-slate-700 dark:text-slate-300 justify-center"
-            >
-              Log In
-            </Button>
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onViewDashboard();
-              }}
-              className="w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 justify-center"
-            >
-              {isAuthenticated ? 'View Dashboard' : 'Get Started'}
-            </Button>
+            {isAuthenticated ? (
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onViewDashboard();
+                }}
+                className="w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 justify-center"
+              >
+                Get Started
+              </Button>
+            ) : (
+              <>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate('/login');
+                  }}
+                  className="w-full text-slate-700 dark:text-slate-300 justify-center"
+                >
+                  Log In
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate('/login');
+                  }}
+                  className="w-full bg-slate-900 text-white hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 justify-center"
+                >
+                  Get Started
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}

@@ -30,25 +30,17 @@ const Hero = ({ isAuthenticated, onViewDashboard }: HeroProps) => {
               <Button
                 variant="primary"
                 size="lg"
-                onClick={() => navigate('/login')}
+                onClick={() => navigate(isAuthenticated ? '/dashboard' : '/login')}
                 className="w-full sm:w-auto bg-slate-900 text-white hover:bg-slate-800 text-sm font-semibold rounded-2xl px-6 py-3.5"
               >
                 Get Started
-              </Button>
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={onViewDashboard}
-                className="w-full sm:w-auto bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-2xl px-6 py-3.5"
-              >
-                View Dashboard
               </Button>
             </div>
           </div>
 
           {/* Right Column: Premium Supply Chain Map & Dashboard Mockup */}
           <div className="lg:col-span-6 animate-slide-from-right">
-            <div className="relative rounded-[28px] border border-slate-200 bg-white p-3 shadow-2xl dashboard-preview-shadow overflow-hidden group select-none animate-float">
+            <div className="relative rounded-[28px] overflow-hidden group select-none animate-float">
               
               {/* Pulse / Scan overlay effect */}
               <div className="scan-line" />
@@ -63,7 +55,7 @@ const Hero = ({ isAuthenticated, onViewDashboard }: HeroProps) => {
               <img
                 src="/hero-delivery-van.png"
                 alt="L-DAD Global Logistics Delivery Control Center"
-                className="w-full h-auto rounded-[22px] transition duration-500 group-hover:scale-[1.01] object-cover"
+                className="w-full h-auto rounded-[28px] transition duration-500 group-hover:scale-[1.01] object-cover"
               />
               
               {/* Floating metrics bar */}

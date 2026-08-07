@@ -18,7 +18,7 @@ async function getActivityLogs({ page = 1, limit = 20, userId = null, action = n
       .limit(limit)
       .populate('user', 'fullName email role')
       .lean(),
-    ActivityLog.countDocuments(query),
+    AuditLog.countDocuments(query),
   ]);
 
   return {
