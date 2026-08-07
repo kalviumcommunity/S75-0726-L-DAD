@@ -1,119 +1,121 @@
 # L-DAD — Logistics Delay Analytics Dashboard
 
-L-DAD is a MERN application for authenticated shipment tracking, warehouse operations, delay reporting, analytics, and CSV exports.
+L-DAD (Logistics Delay Analytics Dashboard) is an enterprise-grade web application designed for authenticated shipment tracking, warehouse operations, delay exception reporting, analytics visualization, and audit compliance logging.
 
-## Architecture
+---
 
-- `client/` — React 18, TypeScript, Vite, Tailwind CSS, Axios, React Router, and Recharts.
-- `server/` — Express 4 REST API with Mongoose, JWT authentication, role-based access control, and CSV export.
-- `docs/` — API reference, schema notes, Postman collection, QA artefacts, and the final readiness checklist.
+## 🏛 Architecture Overview
 
-Backend code is organized by domain module (`auth`, `shipments`, `dashboard`, `reports`, and so on). Each module owns its routes, controller, service, model, and repository where needed. Frontend pages are feature-oriented under `client/src/features`; reusable UI and API code live in `components`, `services`, and `context`.
+* **`client/`**: Modern React 18 frontend built using TypeScript, Vite, Vanilla CSS + Tailwind CSS, Axios, React Router, and Recharts.
+* **`server/`**: Robust Node.js & Express REST API powered by Mongoose (MongoDB), JWT authentication, role-based access control (RBAC), and CSV export services.
+* **`docs/`**: API reference manuals, schemas, Postman collection, QA artifacts, and optimization reports.
 
-## Prerequisites
+The backend is modularized by domain features (`auth`, `shipments`, `dashboard`, `reports`, `delay-reports`, `warehouse-transfers`, etc.). The frontend utilizes a feature-driven workspace layout organized under `client/src/features`.
 
-- Node.js 18 or later
-- npm 9 or later
-- MongoDB (local or hosted)
+---
 
-## Setup
+## 🚀 Getting Started
 
-Install the backend and frontend dependencies:
+### Prerequisites
+
+* **Node.js**: `v18.x` or later
+* **npm**: `v9.x` or later
+* **MongoDB**: A running local or remote instance
+
+### Installation
+
+Clone the repository and install all dependencies for both the client and server:
 
 ```bash
 npm --prefix server install
 npm --prefix client install
 ```
 
-Create `server/.env` from `server/.env.example`:
+### Environment Configuration
 
-```env
-PORT=5000
-MONGO_URI=mongodb://localhost:27017/ldad
-JWT_SECRET=replace-with-a-long-random-secret
+1. Create a `server/.env` file inside the `server/` directory:
+   ```env
+   PORT=5000
+   MONGO_URI=mongodb://localhost:27017/ldad
+   JWT_SECRET=your_jwt_secret_here
+   ```
+
+2. (Optional) Create a `client/.env` file inside the `client/` directory if custom routing is required:
+   ```env
+   VITE_API_BASE_URL=http://localhost:5000/api
+   ```
+
+### Seeding the Database
+
+Populate your database with the default demo user credentials:
+
+```bash
+npm --prefix server run seed
 ```
 
-Optionally create `client/.env` when the API is not running at the default address:
+### Running Locally
 
-```env
-VITE_API_BASE_URL=http://localhost:5000/api
-```
-
-## Run and verify
-
-From the repository root:
+To launch both the server and client concurrently in development mode, run:
 
 ```bash
 npm run dev
 ```
 
-The client is served on `http://localhost:5173` and the API on `http://localhost:5000`. The health endpoint is `GET /health`.
+* **Client UI**: `http://localhost:5175` (or check console output)
+* **Backend API**: `http://localhost:5000/api`
+* **API Health check**: `GET http://localhost:5000/health`
 
-Useful checks:
+---
+
+## 👥 Role-Based Access Control (RBAC)
+
+The system enforces strict permission boundaries on both the frontend navigation and backend routes:
+
+| Role | Access & Operations |
+| :--- | :--- |
+| **Operations Manager** | Full operational access, user management, audit compliance reviews, and archiving control. |
+| **Logistics Analyst** | Dashboard visualizations, warehouse analytics, reports, search, and read-only record access. |
+| **Delivery Coordinator** | Real-time shipments tracking, warehouse transfers, delay reporting, and dashboard analytics. |
+
+---
+
+## 🔌 API Route Reference
+
+All endpoints (except `/api/auth/login` and `/api/auth/register`) require a valid Bearer token in the `Authorization` header.
+
+| Feature Area | Base Route | Supported Operations |
+| :--- | :--- | :--- |
+| **Authentication** | `/api/auth` | Login, Logout, Profile update, Password change |
+| **User Directory** | `/api/users` | List, View, Edit active statuses (Manager Only) |
+| **Shipments** | `/api/shipments` | CRUD operations, status updates, timelines |
+| **Transfers** | `/api/transfers` | Log and track warehouse-to-warehouse stock transfers |
+| **Delay Reports** | `/api/delays` | Create, filter, and archive delay exception logs |
+| **Dashboard** | `/api/dashboard` | Aggregated trends, route performance, and counts |
+| **Warehouse Analytics** | `/api/warehouse-analytics` | Aggregated performance indexes, detail analytics |
+| **Reports Engine** | `/api/reports` | Export shipments and delays to CSV format |
+| **Audit Compliance** | `/api/audit-logs` | Retrieve chronological logs of all database updates |
+| **Global Search** | `/api/search` | Full-text indexing across shipments, transfers, and delays |
+
+---
+
+## 🧪 Testing & Building
+
+Ensure system integrity before pushing code:
 
 ```bash
-npm --prefix client run build
+# Run server test suites
 npm --prefix server test
-npm --prefix server run seed
+
+# Compile client production bundle
+npm --prefix client run build
 ```
 
-## Roles
+---
 
-| Role | Access |
-| --- | --- |
-| Manager | Full operational access, user management, audit logs, and admin logs |
-| Analyst | Dashboard, warehouse analytics, reports, shipment read access, and search |
-| Coordinator | Shipment and operational record management, dashboard, and search |
+## 📂 Documentation Index
 
-## API overview
-
-All `/api` routes except registration/login require a bearer token. The API consistently returns `{ success, message?, data?, meta? }`; list endpoints include pagination metadata where applicable.
-
-| Area | Endpoint base | Available operations |
-| --- | --- | --- |
-| Authentication | `/api/auth` | Register, login, logout, current profile, profile/password/preferences updates |
-| Users | `/api/users` | Manager-only list, edit, and active-status updates |
-| Shipments | `/api/shipments` | List, create, get, update, delete, and timeline |
-| Transfers | `/api/transfers` | Create warehouse transfer |
-| Delay reports | `/api/delays` | Create delay report |
-| Dashboard | `/api/dashboard` | Summary, overview, analytics, trends, status counts, delay breakdown, delivery time, recent shipments |
-| Warehouse analytics | `/api/warehouse-analytics` | Warehouse summary and named warehouse details |
-| Reports | `/api/reports` | Shipment and delay-report CSV exports |
-| Activity logs | `/api/activity`, `/api/audit-logs` | Paginated activity history |
-| Search | `/api/search` | Authenticated global search across shipments, transfers, and delay reports |
-| Admin | `/api/admin/logs/*` | Manager-only operational log views |
-
-For request and response details, use [the API documentation](docs/api-documentation.md) and the included [Postman collection](docs/L-DAD-API-Collection.postman_collection.json).
-
-## Data model
-
-Core collections are `User`, `Shipment`, `WarehouseTransfer`, `DelayReport`, and `AuditLog`. Shipment IDs are unique, normalized to uppercase, and searchable. Transfer and delay records reference their shipment. See [database schema documentation](docs/database-schema.md) for field-level information.
-
-## Project quality status
-
-- Warehouse transfers and delay reports are mounted at runtime and available through the API.
-- Search is authenticated and returns purpose-built result summaries rather than full database documents.
-- Warehouse summary analytics use one MongoDB aggregation instead of repeated per-warehouse count queries.
-- Client and server validation checks pass as of the latest review. Production deployment still requires a secure environment configuration and a reachable MongoDB instance.
-
-<<<<<<< HEAD
-=======
-## Project status
-
-- Added cleanup scripts to `package.json` to remove `client/dist` and `server/logs` directories.
-- Optimized API responses by adding an `expand` parameter to the `listShipments` and `getShipmentByBusinessKey` functions.
-- Standardized project structure by adding `__tests__` directories to all modules.
-
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
-## Documentation
-
-- [API documentation](docs/api-documentation.md)
-- [API specification](docs/api-specification.md)
-- [Frontend architecture](docs/frontend-architecture.md)
-- [Production documentation](docs/L-DAD-Production-Documentation.md)
-- [Final project readiness checklist](docs/final-project-readiness-checklist.md)
-<<<<<<< HEAD
-- [Optimization report](docs/optimization-report.md)
-=======
-- [Optimization report](docs/optimization-report.md)
->>>>>>> 9342984efbf774c481b181bc5c445521acec9ac0
+Refer to files in the `docs/` folder for in-depth design details:
+* [API Specification](docs/api-specification.md)
+* [Frontend Architecture](docs/frontend-architecture.md)
+* [Production Guidelines](docs/L-DAD-Production-Documentation.md)
+* [Performance & Optimization Report](docs/optimization-report.md)

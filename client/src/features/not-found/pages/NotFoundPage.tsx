@@ -1,15 +1,17 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import Button from '../../../components/common/Button';
 
 const NotFoundPage = () => {
+  const navigate = useNavigate();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="max-w-md rounded-[32px] border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">404</p>
-        <h1 className="mt-3 text-3xl font-semibold text-slate-900">Page not found</h1>
-        <p className="mt-2 text-sm text-slate-500">The page you requested does not exist yet.</p>
-        <Link className="mt-6 inline-flex rounded-2xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white" to="/dashboard">
-          Return to dashboard
-        </Link>
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-[#090D16] px-4 transition-colors duration-200">
+      <div className="w-full max-w-md rounded-[32px] border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900 animate-page-fade">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-500">404 EXCEPTION</p>
+        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Page not found</h1>
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">The page you requested does not exist or has been moved.</p>
+        <Button className="mt-6 w-full py-3" onClick={() => navigate('/dashboard')}>
+          Return to Dashboard
+        </Button>
       </div>
     </div>
   );

@@ -135,58 +135,58 @@ const ProfilePage = () => {
       <PageHeader title="Profile & Settings" subtitle="Review your account details, update security, and manage workspace preferences." />
 
       {successMessage && (
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{successMessage}</div>
+        <div className="rounded-2xl border border-emerald-250 bg-emerald-50 dark:bg-emerald-950/20 dark:border-emerald-850 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-450 animate-dropdown">{successMessage}</div>
       )}
 
-      <div className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm transition-colors duration-250">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">Account overview</p>
-            <h3 className="mt-2 text-xl font-semibold text-slate-900">{user?.fullName || 'Your profile'}</h3>
-            <p className="mt-2 text-sm text-slate-600">{user?.email || 'Manage your own profile details and access level.'}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">Account overview</p>
+            <h3 className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-100">{user?.fullName || 'Your profile'}</h3>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{user?.email || 'Manage your own profile details and access level.'}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700">Role: {roleLabel}</span>
-            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${user?.isActive ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-sm font-semibold text-slate-700 dark:text-slate-350">Role: {roleLabel}</span>
+            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${user?.isActive ? 'bg-emerald-105 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-amber-105 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'}`}>
               {user?.isActive ? 'Active account' : 'Inactive account'}
             </span>
           </div>
         </div>
-        <p className="mt-4 text-sm text-slate-500">Only your own profile can be edited from this workspace. Changes are validated on both the client and server before they are saved.</p>
+        <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">Only your own profile can be edited from this workspace. Changes are validated on both the client and server before they are saved.</p>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <form onSubmit={handleProfileSubmit} className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
+        <form onSubmit={handleProfileSubmit} className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm transition-colors duration-250">
           <div className="mb-6 flex items-center justify-between gap-4">
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">Profile information</h3>
-              <p className="text-sm text-slate-500">Keep the account details used across the operations workspace.</p>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Profile information</h3>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Keep the account details used across the operations workspace.</p>
             </div>
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{roleLabel}</span>
+            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-700 dark:text-slate-350">{roleLabel}</span>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
+            <label className="space-y-2 text-sm font-medium text-slate-700 dark:text-slate-350">
               Full name
               <input
                 value={profileForm.fullName}
                 onChange={(event) => setProfileForm((current) => ({ ...current, fullName: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-900"
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-3 text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-400 dark:focus:border-slate-500"
               />
             </label>
-            <label className="space-y-2 text-sm font-medium text-slate-700">
+            <label className="space-y-2 text-sm font-medium text-slate-700 dark:text-slate-350">
               Email address
               <input
                 type="email"
                 value={profileForm.email}
                 onChange={(event) => setProfileForm((current) => ({ ...current, email: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-900"
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-3 text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-400 dark:focus:border-slate-500"
               />
             </label>
           </div>
 
           {profileErrors.length > 0 && (
-            <ul className="mt-4 rounded-2xl bg-rose-50 p-3 text-sm text-rose-700">
+            <ul className="mt-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 p-3 text-sm text-rose-700 dark:text-rose-400">
               {profileErrors.map((error) => (
                 <li key={error}>• {error}</li>
               ))}
@@ -198,42 +198,42 @@ const ProfilePage = () => {
           </div>
         </form>
 
-        <form onSubmit={handlePasswordSubmit} className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
-          <h3 className="text-lg font-semibold text-slate-900">Change password</h3>
-          <p className="mt-1 text-sm text-slate-500">Use a new password that is at least 8 characters long.</p>
+        <form onSubmit={handlePasswordSubmit} className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm transition-colors duration-250">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Change password</h3>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Use a new password that is at least 8 characters long.</p>
 
           <div className="mt-6 space-y-4">
-            <label className="space-y-2 text-sm font-medium text-slate-700">
+            <label className="space-y-2 text-sm font-medium text-slate-700 dark:text-slate-350">
               Current password
               <input
                 type="password"
                 value={passwordForm.currentPassword}
                 onChange={(event) => setPasswordForm((current) => ({ ...current, currentPassword: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-900"
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-3 text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-400 dark:focus:border-slate-500"
               />
             </label>
-            <label className="space-y-2 text-sm font-medium text-slate-700">
+            <label className="space-y-2 text-sm font-medium text-slate-700 dark:text-slate-350">
               New password
               <input
                 type="password"
                 value={passwordForm.newPassword}
                 onChange={(event) => setPasswordForm((current) => ({ ...current, newPassword: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-900"
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-3 text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-400 dark:focus:border-slate-500"
               />
             </label>
-            <label className="space-y-2 text-sm font-medium text-slate-700">
+            <label className="space-y-2 text-sm font-medium text-slate-700 dark:text-slate-350">
               Confirm new password
               <input
                 type="password"
                 value={passwordForm.confirmPassword}
                 onChange={(event) => setPasswordForm((current) => ({ ...current, confirmPassword: event.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 px-4 py-3 outline-none transition focus:border-slate-900"
+                className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/50 px-4 py-3 text-slate-900 dark:text-slate-100 outline-none transition focus:border-slate-400 dark:focus:border-slate-500"
               />
             </label>
           </div>
 
           {passwordErrors.length > 0 && (
-            <ul className="mt-4 rounded-2xl bg-rose-50 p-3 text-sm text-rose-700">
+            <ul className="mt-4 rounded-2xl bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 p-3 text-sm text-rose-700 dark:text-rose-400">
               {passwordErrors.map((error) => (
                 <li key={error}>• {error}</li>
               ))}
@@ -246,20 +246,24 @@ const ProfilePage = () => {
         </form>
       </div>
 
-      <form onSubmit={handlePreferencesSubmit} className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
-        <h3 className="text-lg font-semibold text-slate-900">Appearance and notifications</h3>
-        <p className="mt-1 text-sm text-slate-500">Set the default theme and decide which alerts you want to receive.</p>
+      <form onSubmit={handlePreferencesSubmit} className="rounded-[28px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm transition-colors duration-250">
+        <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Appearance and notifications</h3>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Set the default theme and decide which alerts you want to receive.</p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-slate-700">Theme preference</p>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Theme preference</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {(['light', 'dark'] as ThemePreference[]).map((theme) => (
                 <button
                   key={theme}
                   type="button"
                   onClick={() => setPreferences((current) => ({ ...current, theme }))}
-                  className={`rounded-2xl border px-4 py-3 text-sm font-medium transition ${preferences.theme === theme ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'}`}
+                  className={`rounded-2xl border px-4 py-3 text-sm font-medium transition duration-200 hover:scale-[1.01] active:scale-[0.99]
+                    ${preferences.theme === theme 
+                      ? 'border-slate-950 bg-slate-900 text-white dark:border-blue-600 dark:bg-blue-600' 
+                      : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:border-slate-650'
+                    }`}
                 >
                   {theme === 'light' ? 'Light' : 'Dark'}
                 </button>
@@ -268,29 +272,32 @@ const ProfilePage = () => {
           </div>
 
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-slate-700">Notification preferences</p>
-            <label className="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">Notification preferences</p>
+            <label className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-650 cursor-pointer">
               Email alerts
               <input
                 type="checkbox"
                 checked={preferences.emailAlerts}
                 onChange={(event) => setPreferences((current) => ({ ...current, emailAlerts: event.target.checked }))}
+                className="h-4 w-4 rounded border-gray-300 dark:border-gray-700 text-blue-600 focus:ring-blue-500"
               />
             </label>
-            <label className="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
+            <label className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-650 cursor-pointer">
               Push notifications
               <input
                 type="checkbox"
                 checked={preferences.pushNotifications}
                 onChange={(event) => setPreferences((current) => ({ ...current, pushNotifications: event.target.checked }))}
+                className="h-4 w-4 rounded border-gray-300 dark:border-gray-700 text-blue-600 focus:ring-blue-500"
               />
             </label>
-            <label className="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700">
+            <label className="flex items-center justify-between rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 px-4 py-3 text-sm text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-650 cursor-pointer">
               Weekly digest
               <input
                 type="checkbox"
                 checked={preferences.weeklyDigest}
                 onChange={(event) => setPreferences((current) => ({ ...current, weeklyDigest: event.target.checked }))}
+                className="h-4 w-4 rounded border-gray-300 dark:border-gray-700 text-blue-600 focus:ring-blue-500"
               />
             </label>
           </div>
