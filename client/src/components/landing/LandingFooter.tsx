@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 
 type LandingFooterProps = {
+  isAuthenticated: boolean;
   onViewDashboard: () => void;
 };
 
-const LandingFooter = ({ onViewDashboard }: LandingFooterProps) => {
+const LandingFooter = ({ isAuthenticated, onViewDashboard }: LandingFooterProps) => {
   const navigate = useNavigate();
 
   return (
@@ -37,7 +38,11 @@ const LandingFooter = ({ onViewDashboard }: LandingFooterProps) => {
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 mb-4">Navigation</h4>
             <ul className="space-y-2 text-xs">
               <li><a href="#features" className="hover:text-slate-900 transition-colors">Features</a></li>
-              <li><button onClick={onViewDashboard} className="hover:text-slate-900 transition-colors text-left">Dashboard</button></li>
+              {isAuthenticated ? (
+                <li><button onClick={onViewDashboard} className="hover:text-slate-900 transition-colors text-left">Get Started</button></li>
+              ) : (
+                <li><button onClick={() => navigate('/login')} className="hover:text-slate-900 transition-colors text-left">Log In</button></li>
+              )}
               <li><button onClick={() => navigate('/login')} className="hover:text-slate-900 transition-colors text-left">Reports</button></li>
               <li><a href="#about" className="hover:text-slate-900 transition-colors">About</a></li>
               <li><a href="#contact" className="hover:text-slate-900 transition-colors">Contact</a></li>
@@ -48,10 +53,10 @@ const LandingFooter = ({ onViewDashboard }: LandingFooterProps) => {
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-900 mb-4">Product</h4>
             <ul className="space-y-2 text-xs">
-              <li><button onClick={onViewDashboard} className="hover:text-slate-900 transition-colors text-left">Shipment Tracking</button></li>
-              <li><button onClick={onViewDashboard} className="hover:text-slate-900 transition-colors text-left">Route Performance</button></li>
-              <li><button onClick={onViewDashboard} className="hover:text-slate-900 transition-colors text-left">Warehouse Analytics</button></li>
-              <li><button onClick={onViewDashboard} className="hover:text-slate-900 transition-colors text-left">Reports</button></li>
+              <li><button onClick={() => isAuthenticated ? onViewDashboard() : navigate('/login')} className="hover:text-slate-900 transition-colors text-left">Shipment Tracking</button></li>
+              <li><button onClick={() => isAuthenticated ? onViewDashboard() : navigate('/login')} className="hover:text-slate-900 transition-colors text-left">Route Performance</button></li>
+              <li><button onClick={() => isAuthenticated ? onViewDashboard() : navigate('/login')} className="hover:text-slate-900 transition-colors text-left">Warehouse Analytics</button></li>
+              <li><button onClick={() => isAuthenticated ? onViewDashboard() : navigate('/login')} className="hover:text-slate-900 transition-colors text-left">Reports</button></li>
             </ul>
           </div>
 

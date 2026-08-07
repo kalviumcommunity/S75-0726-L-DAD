@@ -67,7 +67,7 @@ const Landing = () => {
       </main>
 
       {/* Footer */}
-      <LandingFooter onViewDashboard={handleViewDashboard} />
+      <LandingFooter isAuthenticated={isAuthenticated} onViewDashboard={handleViewDashboard} />
     </div>
   );
 };

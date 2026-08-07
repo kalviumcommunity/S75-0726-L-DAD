@@ -33,18 +33,10 @@ const CTASection = ({ isAuthenticated, onViewDashboard }: CTASectionProps) => {
             <Button
               variant="primary"
               size="lg"
-              onClick={() => navigate('/login')}
+              onClick={() => navigate(isAuthenticated ? '/dashboard' : '/login')}
               className="w-full sm:w-auto bg-white text-slate-900 hover:bg-slate-100 text-sm font-semibold rounded-2xl px-6 py-3.5"
             >
               Get Started
-            </Button>
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={onViewDashboard}
-              className="w-full sm:w-auto text-white hover:bg-slate-800 border border-slate-700 text-sm font-semibold rounded-2xl px-6 py-3.5"
-            >
-              {isAuthenticated ? 'View Dashboard' : 'Explore Dashboard'}
             </Button>
           </div>
 

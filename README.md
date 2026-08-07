@@ -12,7 +12,7 @@ L-DAD (Logistics Delay Analytics Dashboard) is an enterprise-grade web applicati
 
 The backend is modularized by domain features (`auth`, `shipments`, `dashboard`, `reports`, `delay-reports`, `warehouse-transfers`, etc.). The frontend utilizes a feature-driven workspace layout organized under `client/src/features`.
 
----
+----
 
 ## 🚀 Getting Started
 
